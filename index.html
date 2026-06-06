@@ -3,1813 +3,986 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
-<meta name="theme-color" content="#0a0a0a">
+<meta name="theme-color" content="#080808">
 <meta name="apple-mobile-web-app-capable" content="yes">
-<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
 <meta name="apple-mobile-web-app-title" content="Fight Oracle">
 <meta name="mobile-web-app-capable" content="yes">
-<link rel="manifest" href="manifest.json">
-<title>Fight Oracle — AI de Apostas em Lutas</title>
-<link rel="preconnect" href="https://fonts.googleapis.com">
-<link href="https://fonts.googleapis.com/css2?family=Bebas+Neue&family=Barlow+Condensed:wght@300;400;600;700&family=Barlow:wght@300;400;500&display=swap" rel="stylesheet">
+<title>Fight Oracle</title>
+<script>
+const mf={name:"Fight Oracle",short_name:"Fight Oracle",start_url:".",display:"standalone",background_color:"#080808",theme_color:"#080808",orientation:"portrait"};
+const mb=new Blob([JSON.stringify(mf)],{type:'application/json'});
+const ml=document.createElement('link');ml.rel='manifest';ml.href=URL.createObjectURL(mb);document.head.appendChild(ml);
+</script>
+<link href="https://fonts.googleapis.com/css2?family=Bebas+Neue&family=Barlow+Condensed:wght@400;600;700&family=Barlow:wght@300;400;500&display=swap" rel="stylesheet">
 <style>
-  :root {
-    --bg: #080808;
-    --surface: #111111;
-    --surface2: #181818;
-    --border: #2a2a2a;
-    --accent: #e8ff00;
-    --accent2: #ff3c00;
-    --accent3: #00d4ff;
-    --text: #f0f0f0;
-    --text2: #888;
-    --text3: #555;
-    --red: #ff3c3c;
-    --green: #00e676;
-    --gold: #ffd700;
-    --safe: #00e676;
-    --risk: #ff9800;
-    --danger: #ff3c3c;
-    --radius: 12px;
-    --radius-sm: 8px;
-  }
-
-  * { box-sizing: border-box; margin: 0; padding: 0; -webkit-tap-highlight-color: transparent; }
-
-  html, body {
-    height: 100%; width: 100%; overflow: hidden;
-    background: var(--bg);
-    color: var(--text);
-    font-family: 'Barlow', sans-serif;
-    font-size: 15px;
-    line-height: 1.5;
-  }
-
-  /* ── LAYOUT ── */
-  #app {
-    display: flex; flex-direction: column;
-    height: 100dvh; width: 100%;
-    position: relative; overflow: hidden;
-  }
-
-  /* ── HEADER ── */
-  header {
-    display: flex; align-items: center; justify-content: space-between;
-    padding: 14px 18px 10px;
-    border-bottom: 1px solid var(--border);
-    background: var(--bg);
-    flex-shrink: 0;
-    position: relative;
-    z-index: 10;
-  }
-
-  .logo {
-    display: flex; align-items: center; gap: 10px;
-  }
-
-  .logo-icon {
-    width: 36px; height: 36px;
-    background: var(--accent);
-    border-radius: 8px;
-    display: flex; align-items: center; justify-content: center;
-    font-size: 20px;
-    flex-shrink: 0;
-  }
-
-  .logo-text {
-    font-family: 'Bebas Neue', sans-serif;
-    font-size: 22px;
-    letter-spacing: 2px;
-    color: var(--text);
-    line-height: 1;
-  }
-
-  .logo-sub {
-    font-size: 9px;
-    color: var(--text3);
-    letter-spacing: 3px;
-    text-transform: uppercase;
-    margin-top: 1px;
-  }
-
-  .header-actions {
-    display: flex; gap: 8px;
-  }
-
-  .icon-btn {
-    width: 36px; height: 36px;
-    background: var(--surface);
-    border: 1px solid var(--border);
-    border-radius: var(--radius-sm);
-    color: var(--text2);
-    font-size: 16px;
-    display: flex; align-items: center; justify-content: center;
-    cursor: pointer;
-    transition: all .2s;
-  }
-  .icon-btn:hover { background: var(--surface2); color: var(--text); }
-  .icon-btn.active { background: var(--accent); color: #000; border-color: var(--accent); }
-
-  /* ── TABS ── */
-  .tabs {
-    display: flex;
-    background: var(--surface);
-    border-bottom: 1px solid var(--border);
-    flex-shrink: 0;
-    overflow-x: auto;
-    scrollbar-width: none;
-  }
-  .tabs::-webkit-scrollbar { display: none; }
-
-  .tab {
-    padding: 10px 18px;
-    font-family: 'Barlow Condensed', sans-serif;
-    font-weight: 600;
-    font-size: 12px;
-    letter-spacing: 1.5px;
-    text-transform: uppercase;
-    color: var(--text3);
-    cursor: pointer;
-    white-space: nowrap;
-    border-bottom: 2px solid transparent;
-    transition: all .2s;
-    flex-shrink: 0;
-  }
-  .tab.active {
-    color: var(--accent);
-    border-bottom-color: var(--accent);
-  }
-
-  /* ── MAIN CONTENT ── */
-  #main {
-    flex: 1;
-    overflow-y: auto;
-    overflow-x: hidden;
-    scroll-behavior: smooth;
-    -webkit-overflow-scrolling: touch;
-  }
-
-  .page { display: none; padding: 16px; }
-  .page.active { display: block; }
-
-  /* ── BANCA MINI ── */
-  .banca-strip {
-    background: linear-gradient(135deg, #111 0%, #1a1a0a 100%);
-    border: 1px solid #2a2a00;
-    border-radius: var(--radius);
-    padding: 12px 16px;
-    margin-bottom: 16px;
-    display: flex;
-    align-items: center;
-    justify-content: space-between;
-  }
-
-  .banca-label {
-    font-size: 10px;
-    text-transform: uppercase;
-    letter-spacing: 2px;
-    color: var(--text3);
-    margin-bottom: 2px;
-  }
-
-  .banca-value {
-    font-family: 'Bebas Neue', sans-serif;
-    font-size: 28px;
-    color: var(--accent);
-    letter-spacing: 1px;
-    line-height: 1;
-  }
-
-  .banca-actions { display: flex; gap: 8px; }
-
-  .btn-xs {
-    padding: 6px 12px;
-    border-radius: 6px;
-    font-size: 11px;
-    font-weight: 600;
-    letter-spacing: 1px;
-    text-transform: uppercase;
-    cursor: pointer;
-    border: none;
-    transition: all .2s;
-  }
-  .btn-xs.outline {
-    background: transparent;
-    border: 1px solid var(--border);
-    color: var(--text2);
-  }
-  .btn-xs.outline:hover { border-color: var(--accent); color: var(--accent); }
-  .btn-xs.primary {
-    background: var(--accent);
-    color: #000;
-  }
-
-  /* ── FIGHT INPUT ── */
-  .fight-input-card {
-    background: var(--surface);
-    border: 1px solid var(--border);
-    border-radius: var(--radius);
-    padding: 16px;
-    margin-bottom: 16px;
-  }
-
-  .card-title {
-    font-family: 'Barlow Condensed', sans-serif;
-    font-size: 11px;
-    font-weight: 600;
-    letter-spacing: 2px;
-    text-transform: uppercase;
-    color: var(--text3);
-    margin-bottom: 12px;
-    display: flex; align-items: center; gap: 8px;
-  }
-
-  .card-title span { color: var(--accent); }
-
-  .fight-fields { display: flex; flex-direction: column; gap: 10px; }
-
-  .field-row { display: flex; gap: 10px; }
-
-  .field {
-    flex: 1;
-    display: flex; flex-direction: column; gap: 4px;
-  }
-
-  label {
-    font-size: 10px;
-    text-transform: uppercase;
-    letter-spacing: 1.5px;
-    color: var(--text3);
-  }
-
-  input, select, textarea {
-    background: var(--surface2);
-    border: 1px solid var(--border);
-    border-radius: var(--radius-sm);
-    color: var(--text);
-    font-family: 'Barlow', sans-serif;
-    font-size: 14px;
-    padding: 10px 12px;
-    width: 100%;
-    outline: none;
-    transition: border-color .2s;
-    -webkit-appearance: none;
-  }
-  input:focus, select:focus, textarea:focus {
-    border-color: var(--accent);
-  }
-  input::placeholder, textarea::placeholder { color: var(--text3); }
-
-  select option { background: #222; }
-
-  textarea { resize: none; height: 70px; line-height: 1.4; }
-
-  /* ── ODDS INPUT ── */
-  .odds-row {
-    display: grid; grid-template-columns: 1fr 1fr 1fr;
-    gap: 8px; margin-bottom: 0;
-  }
-
-  .odds-chip {
-    background: var(--surface2);
-    border: 1px solid var(--border);
-    border-radius: var(--radius-sm);
-    padding: 8px 10px;
-    text-align: center;
-    cursor: pointer;
-    transition: all .2s;
-  }
-  .odds-chip:hover { border-color: var(--accent); }
-  .odds-chip.selected { border-color: var(--accent); background: #1a1a00; }
-  .odds-chip-label { font-size: 9px; letter-spacing: 1.5px; text-transform: uppercase; color: var(--text3); margin-bottom: 2px; }
-  .odds-chip-val { font-family: 'Bebas Neue'; font-size: 20px; color: var(--text); }
-  .odds-chip input {
-    background: transparent; border: none; text-align: center;
-    font-family: 'Bebas Neue'; font-size: 20px; color: var(--text);
-    padding: 0; width: 100%;
-  }
-
-  /* ── ANALYZE BTN ── */
-  .analyze-btn {
-    width: 100%;
-    padding: 16px;
-    background: var(--accent);
-    border: none;
-    border-radius: var(--radius);
-    font-family: 'Bebas Neue', sans-serif;
-    font-size: 20px;
-    letter-spacing: 3px;
-    color: #000;
-    cursor: pointer;
-    margin-bottom: 16px;
-    display: flex; align-items: center; justify-content: center; gap: 10px;
-    position: relative;
-    overflow: hidden;
-    transition: transform .1s, opacity .2s;
-  }
-  .analyze-btn:active { transform: scale(.98); }
-  .analyze-btn:disabled { opacity: .5; cursor: not-allowed; }
-  .analyze-btn .pulse {
-    width: 10px; height: 10px;
-    background: #000;
-    border-radius: 50%;
-    animation: pulse 1s infinite;
-  }
-
-  @keyframes pulse {
-    0%, 100% { transform: scale(1); opacity: 1; }
-    50% { transform: scale(1.4); opacity: .6; }
-  }
-
-  /* ── LOADING ── */
-  #loading-overlay {
-    display: none;
-    position: absolute; inset: 0; z-index: 100;
-    background: rgba(8,8,8,.95);
-    flex-direction: column;
-    align-items: center; justify-content: center;
-    gap: 20px;
-    text-align: center;
-    padding: 24px;
-  }
-  #loading-overlay.show { display: flex; }
-
-  .loading-ring {
-    width: 60px; height: 60px;
-    border: 3px solid var(--border);
-    border-top-color: var(--accent);
-    border-radius: 50%;
-    animation: spin 1s linear infinite;
-  }
-  @keyframes spin { to { transform: rotate(360deg); } }
-
-  .loading-status {
-    font-family: 'Barlow Condensed', sans-serif;
-    font-size: 13px;
-    letter-spacing: 2px;
-    text-transform: uppercase;
-    color: var(--text2);
-    max-width: 260px;
-    min-height: 20px;
-  }
-
-  .loading-steps {
-    display: flex; flex-direction: column; gap: 8px;
-    width: 100%; max-width: 300px;
-  }
-
-  .loading-step {
-    display: flex; align-items: center; gap: 10px;
-    padding: 8px 12px;
-    border-radius: 8px;
-    background: var(--surface);
-    border: 1px solid var(--border);
-    font-size: 12px;
-    color: var(--text3);
-    transition: all .3s;
-  }
-  .loading-step.done { border-color: #2a3a00; background: #0f1200; color: var(--text); }
-  .loading-step.done .step-icon { color: var(--accent); }
-  .loading-step.active { border-color: #2a2a00; background: #111100; color: var(--text); }
-  .loading-step.active .step-icon { animation: spin 1s linear infinite; }
-  .step-icon { font-size: 14px; flex-shrink: 0; width: 18px; }
-
-  /* ── ANALYSIS RESULT ── */
-  #result-section { display: none; }
-  #result-section.show { display: block; }
-
-  .fight-header {
-    background: linear-gradient(135deg, var(--surface) 0%, #0e0e1a 100%);
-    border: 1px solid var(--border);
-    border-radius: var(--radius);
-    padding: 16px;
-    margin-bottom: 12px;
-    text-align: center;
-    position: relative;
-    overflow: hidden;
-  }
-
-  .fight-header::before {
-    content: '';
-    position: absolute;
-    top: -30px; left: 50%; transform: translateX(-50%);
-    width: 200px; height: 200px;
-    background: radial-gradient(circle, rgba(232,255,0,.06) 0%, transparent 70%);
-    pointer-events: none;
-  }
-
-  .fight-vs {
-    font-family: 'Bebas Neue', sans-serif;
-    font-size: 26px;
-    letter-spacing: 2px;
-    line-height: 1.1;
-  }
-
-  .fight-detail {
-    font-size: 11px;
-    color: var(--text3);
-    letter-spacing: 1px;
-    text-transform: uppercase;
-    margin-top: 4px;
-  }
-
-  .verdict-bar {
-    display: flex; align-items: center; gap: 10px;
-    background: var(--surface2);
-    border: 1px solid var(--border);
-    border-radius: var(--radius);
-    padding: 14px 16px;
-    margin-bottom: 10px;
-  }
-
-  .verdict-emoji { font-size: 28px; flex-shrink: 0; }
-
-  .verdict-text h3 {
-    font-family: 'Barlow Condensed', sans-serif;
-    font-weight: 700;
-    font-size: 16px;
-    letter-spacing: .5px;
-    margin-bottom: 2px;
-  }
-
-  .verdict-text p { font-size: 12px; color: var(--text2); line-height: 1.4; }
-
-  /* ── APOSTAS CARDS ── */
-  .apostas-grid {
-    display: flex; flex-direction: column; gap: 10px;
-    margin-bottom: 12px;
-  }
-
-  .aposta-card {
-    background: var(--surface);
-    border-radius: var(--radius);
-    padding: 14px 16px;
-    border-left: 4px solid transparent;
-    position: relative;
-    overflow: hidden;
-  }
-
-  .aposta-card.safe { border-left-color: var(--safe); }
-  .aposta-card.moderate { border-left-color: var(--risk); }
-  .aposta-card.bold { border-left-color: var(--accent2); }
-
-  .aposta-tag {
-    display: inline-flex; align-items: center; gap: 4px;
-    padding: 3px 8px;
-    border-radius: 4px;
-    font-size: 9px;
-    font-weight: 700;
-    letter-spacing: 1.5px;
-    text-transform: uppercase;
-    margin-bottom: 6px;
-  }
-  .aposta-tag.safe { background: rgba(0,230,118,.15); color: var(--safe); }
-  .aposta-tag.moderate { background: rgba(255,152,0,.15); color: var(--risk); }
-  .aposta-tag.bold { background: rgba(255,60,0,.15); color: var(--accent2); }
-
-  .aposta-title {
-    font-family: 'Barlow Condensed', sans-serif;
-    font-weight: 700;
-    font-size: 16px;
-    margin-bottom: 4px;
-  }
-
-  .aposta-desc { font-size: 12px; color: var(--text2); line-height: 1.4; margin-bottom: 8px; }
-
-  .aposta-stats {
-    display: flex; gap: 12px;
-    flex-wrap: wrap;
-  }
-
-  .aposta-stat { font-size: 11px; color: var(--text3); }
-  .aposta-stat strong { color: var(--text); font-weight: 600; }
-
-  .stake-row {
-    display: flex; align-items: center; justify-content: space-between;
-    background: var(--surface2);
-    border-radius: 8px;
-    padding: 8px 12px;
-    margin-top: 8px;
-  }
-
-  .stake-label { font-size: 10px; text-transform: uppercase; letter-spacing: 1.5px; color: var(--text3); }
-  .stake-value { font-family: 'Bebas Neue'; font-size: 18px; color: var(--accent); }
-
-  /* ── ANALYSIS SECTIONS ── */
-  .analysis-section {
-    background: var(--surface);
-    border: 1px solid var(--border);
-    border-radius: var(--radius);
-    margin-bottom: 10px;
-    overflow: hidden;
-  }
-
-  .analysis-header {
-    display: flex; align-items: center; justify-content: space-between;
-    padding: 12px 16px;
-    cursor: pointer;
-    user-select: none;
-    -webkit-user-select: none;
-  }
-
-  .analysis-header-left {
-    display: flex; align-items: center; gap: 10px;
-    font-family: 'Barlow Condensed', sans-serif;
-    font-weight: 700; font-size: 13px;
-    text-transform: uppercase; letter-spacing: 1px;
-  }
-
-  .analysis-icon { font-size: 16px; }
-  .analysis-chevron { font-size: 12px; color: var(--text3); transition: transform .3s; }
-  .analysis-section.open .analysis-chevron { transform: rotate(180deg); }
-
-  .analysis-body {
-    display: none;
-    padding: 0 16px 14px;
-    border-top: 1px solid var(--border);
-  }
-  .analysis-section.open .analysis-body { display: block; }
-
-  .analysis-text {
-    font-size: 13px;
-    color: var(--text2);
-    line-height: 1.7;
-    padding-top: 12px;
-    white-space: pre-wrap;
-  }
-
-  /* ── STAT BARS ── */
-  .stat-bars { display: flex; flex-direction: column; gap: 8px; padding-top: 12px; }
-
-  .stat-bar-row { display: flex; flex-direction: column; gap: 3px; }
-  .stat-bar-label { display: flex; justify-content: space-between; font-size: 11px; color: var(--text2); }
-  .stat-bar-track {
-    height: 4px; background: var(--surface2); border-radius: 2px; overflow: hidden;
-    display: flex;
-  }
-  .stat-bar-fill { height: 100%; border-radius: 2px; transition: width 1s ease; }
-  .stat-bar-fill.a { background: var(--accent3); }
-  .stat-bar-fill.b { background: var(--accent2); }
-
-  /* ── PROBABILITY GAUGE ── */
-  .prob-gauges {
-    display: grid; grid-template-columns: 1fr 1fr;
-    gap: 8px; padding-top: 12px;
-  }
-
-  .prob-gauge {
-    background: var(--surface2);
-    border-radius: var(--radius-sm);
-    padding: 10px;
-    text-align: center;
-  }
-
-  .prob-gauge-val {
-    font-family: 'Bebas Neue'; font-size: 32px;
-    line-height: 1;
-  }
-  .prob-gauge-val.high { color: var(--safe); }
-  .prob-gauge-val.mid { color: var(--risk); }
-  .prob-gauge-val.low { color: var(--danger); }
-
-  .prob-gauge-label { font-size: 10px; text-transform: uppercase; letter-spacing: 1px; color: var(--text3); margin-top: 2px; }
-
-  /* ── CHAT / CRÍTICO ── */
-  .chat-container {
-    display: flex; flex-direction: column;
-    height: calc(100dvh - 130px);
-  }
-
-  .chat-messages {
-    flex: 1; overflow-y: auto;
-    padding: 12px 0;
-    display: flex; flex-direction: column; gap: 12px;
-    -webkit-overflow-scrolling: touch;
-  }
-
-  .msg {
-    display: flex; gap: 8px; align-items: flex-start;
-    max-width: 92%;
-    animation: fadeUp .3s ease;
-  }
-  @keyframes fadeUp {
-    from { opacity: 0; transform: translateY(8px); }
-    to { opacity: 1; transform: translateY(0); }
-  }
-
-  .msg.user { align-self: flex-end; flex-direction: row-reverse; }
-
-  .msg-avatar {
-    width: 30px; height: 30px; border-radius: 50%;
-    display: flex; align-items: center; justify-content: center;
-    font-size: 14px; flex-shrink: 0;
-    background: var(--surface2);
-  }
-  .msg.user .msg-avatar { background: var(--accent); }
-
-  .msg-bubble {
-    background: var(--surface2);
-    border-radius: 12px;
-    padding: 10px 14px;
-    font-size: 13px;
-    line-height: 1.6;
-    color: var(--text);
-    border: 1px solid var(--border);
-    max-width: 100%;
-  }
-  .msg.user .msg-bubble {
-    background: #1a1a00;
-    border-color: #2a2a00;
-  }
-
-  .chat-input-row {
-    display: flex; gap: 8px;
-    padding-top: 12px;
-    border-top: 1px solid var(--border);
-  }
-
-  .chat-input {
-    flex: 1; padding: 12px; border-radius: 24px;
-    background: var(--surface2);
-    border: 1px solid var(--border);
-    color: var(--text);
-    font-size: 14px;
-    outline: none;
-  }
-  .chat-input:focus { border-color: var(--accent); }
-
-  .send-btn {
-    width: 44px; height: 44px;
-    background: var(--accent);
-    border: none; border-radius: 50%;
-    font-size: 18px; cursor: pointer;
-    display: flex; align-items: center; justify-content: center;
-    flex-shrink: 0;
-    transition: transform .1s;
-  }
-  .send-btn:active { transform: scale(.92); }
-
-  .typing-indicator {
-    display: flex; gap: 5px; padding: 12px 14px;
-    background: var(--surface2);
-    border-radius: 12px;
-    border: 1px solid var(--border);
-    width: fit-content;
-  }
-  .typing-dot {
-    width: 6px; height: 6px; border-radius: 50%;
-    background: var(--text3);
-    animation: typingBounce 1.4s infinite;
-  }
-  .typing-dot:nth-child(2) { animation-delay: .2s; }
-  .typing-dot:nth-child(3) { animation-delay: .4s; }
-  @keyframes typingBounce {
-    0%, 60%, 100% { transform: translateY(0); }
-    30% { transform: translateY(-6px); background: var(--accent); }
-  }
-
-  /* ── BANCA PAGE ── */
-  .banca-header {
-    display: flex; flex-direction: column; align-items: center;
-    background: linear-gradient(135deg, var(--surface) 0%, #0e1200 100%);
-    border: 1px solid #2a2a00;
-    border-radius: var(--radius);
-    padding: 20px;
-    margin-bottom: 16px;
-    text-align: center;
-  }
-
-  .banca-big { font-family: 'Bebas Neue'; font-size: 52px; color: var(--accent); line-height: 1; }
-  .banca-tag { font-size: 11px; text-transform: uppercase; letter-spacing: 2px; color: var(--text3); margin-bottom: 6px; }
-
-  .banca-stats-row {
-    display: grid; grid-template-columns: 1fr 1fr 1fr;
-    gap: 8px; margin-bottom: 16px;
-  }
-
-  .banca-stat-card {
-    background: var(--surface);
-    border: 1px solid var(--border);
-    border-radius: var(--radius-sm);
-    padding: 10px;
-    text-align: center;
-  }
-
-  .banca-stat-val { font-family: 'Bebas Neue'; font-size: 22px; line-height: 1; }
-  .banca-stat-lbl { font-size: 9px; text-transform: uppercase; letter-spacing: 1px; color: var(--text3); margin-top: 2px; }
-  .win-val { color: var(--safe); }
-  .loss-val { color: var(--danger); }
-
-  .history-list { display: flex; flex-direction: column; gap: 8px; }
-
-  .history-item {
-    display: flex; align-items: center; gap: 12px;
-    background: var(--surface);
-    border: 1px solid var(--border);
-    border-radius: var(--radius-sm);
-    padding: 10px 14px;
-  }
-
-  .history-badge {
-    width: 32px; height: 32px;
-    border-radius: 50%;
-    display: flex; align-items: center; justify-content: center;
-    font-size: 14px; flex-shrink: 0;
-  }
-  .history-badge.win { background: rgba(0,230,118,.15); }
-  .history-badge.loss { background: rgba(255,60,60,.15); }
-  .history-badge.pending { background: rgba(255,152,0,.15); }
-
-  .history-main { flex: 1; min-width: 0; }
-  .history-fight { font-size: 13px; font-weight: 500; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
-  .history-meta { font-size: 11px; color: var(--text3); }
-
-  .history-result { text-align: right; flex-shrink: 0; }
-  .history-amount { font-family: 'Barlow Condensed'; font-weight: 700; font-size: 15px; }
-  .history-amount.pos { color: var(--safe); }
-  .history-amount.neg { color: var(--danger); }
-  .history-odd { font-size: 10px; color: var(--text3); }
-
-  /* ── GESTÃO METODOS ── */
-  .method-cards {
-    display: flex; flex-direction: column; gap: 10px;
-    margin-bottom: 16px;
-  }
-
-  .method-card {
-    background: var(--surface);
-    border: 1px solid var(--border);
-    border-radius: var(--radius);
-    padding: 14px 16px;
-    cursor: pointer;
-    transition: all .2s;
-    position: relative;
-  }
-  .method-card.active { border-color: var(--accent); background: #111100; }
-  .method-card-radio {
-    position: absolute; top: 14px; right: 14px;
-    width: 18px; height: 18px; border-radius: 50%;
-    border: 2px solid var(--border);
-    background: transparent;
-    transition: all .2s;
-  }
-  .method-card.active .method-card-radio {
-    border-color: var(--accent); background: var(--accent);
-  }
-  .method-name {
-    font-family: 'Barlow Condensed'; font-weight: 700; font-size: 16px;
-    margin-bottom: 4px;
-  }
-  .method-desc { font-size: 12px; color: var(--text2); line-height: 1.5; }
-  .method-badge {
-    display: inline-block; margin-top: 6px;
-    padding: 2px 8px; border-radius: 4px;
-    font-size: 9px; font-weight: 700; letter-spacing: 1.5px; text-transform: uppercase;
-  }
-  .badge-recommended { background: rgba(232,255,0,.15); color: var(--accent); }
-  .badge-conservative { background: rgba(0,212,255,.15); color: var(--accent3); }
-  .badge-aggressive { background: rgba(255,60,0,.15); color: var(--accent2); }
-
-  /* ── MODAL ── */
-  .modal-overlay {
-    display: none;
-    position: fixed; inset: 0; z-index: 200;
-    background: rgba(0,0,0,.8);
-    backdrop-filter: blur(4px);
-    align-items: flex-end;
-  }
-  .modal-overlay.show { display: flex; }
-
-  .modal-sheet {
-    background: var(--surface);
-    border-top: 1px solid var(--border);
-    border-radius: 16px 16px 0 0;
-    padding: 20px 18px 36px;
-    width: 100%;
-    animation: slideUp .3s ease;
-  }
-  @keyframes slideUp {
-    from { transform: translateY(100%); }
-    to { transform: translateY(0); }
-  }
-
-  .modal-handle {
-    width: 36px; height: 4px;
-    background: var(--border);
-    border-radius: 2px;
-    margin: 0 auto 16px;
-  }
-
-  .modal-title {
-    font-family: 'Barlow Condensed'; font-weight: 700;
-    font-size: 18px; letter-spacing: 1px; margin-bottom: 16px;
-  }
-
-  .modal-fields { display: flex; flex-direction: column; gap: 12px; }
-  .modal-fields input { font-size: 16px; padding: 14px; }
-
-  .modal-btn {
-    width: 100%; padding: 16px;
-    background: var(--accent); border: none;
-    border-radius: var(--radius);
-    font-family: 'Bebas Neue'; font-size: 18px; letter-spacing: 2px;
-    color: #000; cursor: pointer; margin-top: 16px;
-  }
-
-  /* ── EMPTY STATE ── */
-  .empty-state {
-    display: flex; flex-direction: column;
-    align-items: center; justify-content: center;
-    padding: 40px 24px; text-align: center; gap: 12px;
-  }
-
-  .empty-icon { font-size: 48px; }
-  .empty-title { font-family: 'Barlow Condensed'; font-weight: 700; font-size: 20px; letter-spacing: 1px; }
-  .empty-text { font-size: 13px; color: var(--text3); max-width: 220px; line-height: 1.6; }
-
-  /* ── SCROLLBAR ── */
-  #main::-webkit-scrollbar { width: 3px; }
-  #main::-webkit-scrollbar-thumb { background: var(--border); border-radius: 2px; }
-
-  /* ── IMAGE UPLOAD ── */
-  .upload-zone {
-    border: 2px dashed var(--border);
-    border-radius: var(--radius);
-    padding: 16px;
-    text-align: center;
-    cursor: pointer;
-    transition: border-color .2s;
-    background: var(--surface2);
-    position: relative;
-    overflow: hidden;
-  }
-  .upload-zone:hover, .upload-zone.has-image { border-color: var(--accent); }
-  .upload-zone input[type=file] {
-    position: absolute; inset: 0; opacity: 0; cursor: pointer;
-    width: 100%; height: 100%;
-  }
-  .upload-icon { font-size: 24px; margin-bottom: 6px; }
-  .upload-text { font-size: 12px; color: var(--text3); }
-  #preview-img { width: 100%; border-radius: 8px; max-height: 160px; object-fit: cover; display: none; margin-top: 8px; }
-
-  /* ── SOURCE CHIPS ── */
-  .sources-row {
-    display: flex; gap: 6px; flex-wrap: wrap; padding-top: 10px;
-  }
-
-  .source-chip {
-    padding: 4px 10px; border-radius: 20px;
-    border: 1px solid var(--border);
-    font-size: 10px; color: var(--text3);
-    background: var(--surface2);
-    letter-spacing: .5px;
-  }
-  .source-chip.active { border-color: var(--accent); color: var(--accent); background: #111100; }
-
-  .disclaimer {
-    background: var(--surface2);
-    border: 1px solid var(--border);
-    border-radius: 8px;
-    padding: 10px 14px;
-    font-size: 11px;
-    color: var(--text3);
-    line-height: 1.5;
-    margin-top: 16px;
-    text-align: center;
-  }
+:root{
+  --bg:#080808;--s1:#111;--s2:#181818;--s3:#222;
+  --b:#252525;--b2:#333;
+  --acc:#e8ff00;--acc2:#ff3c00;--acc3:#00d4ff;
+  --tx:#f0f0f0;--tx2:#999;--tx3:#555;
+  --green:#00e676;--red:#ff4444;--gold:#ffd700;--orange:#ff9800;
+  --r:12px;--rs:8px;
+}
+*{box-sizing:border-box;margin:0;padding:0;-webkit-tap-highlight-color:transparent;}
+html,body{height:100%;width:100%;overflow:hidden;background:var(--bg);color:var(--tx);font-family:'Barlow',sans-serif;font-size:15px;}
+#app{display:flex;flex-direction:column;height:100dvh;width:100%;position:relative;overflow:hidden;}
+
+/* HEADER */
+header{display:flex;align-items:center;justify-content:space-between;padding:12px 16px;border-bottom:1px solid var(--b);background:var(--bg);flex-shrink:0;z-index:10;}
+.logo{display:flex;align-items:center;gap:10px;}
+.logo-icon{width:34px;height:34px;background:var(--acc);border-radius:8px;display:flex;align-items:center;justify-content:center;font-size:18px;flex-shrink:0;}
+.logo-text{font-family:'Bebas Neue';font-size:20px;letter-spacing:2px;line-height:1;}
+.logo-sub{font-size:9px;color:var(--tx3);letter-spacing:3px;text-transform:uppercase;}
+.hbtn{width:34px;height:34px;background:var(--s1);border:1px solid var(--b);border-radius:var(--rs);color:var(--tx2);font-size:15px;display:flex;align-items:center;justify-content:center;cursor:pointer;}
+
+/* TABS */
+.tabs{display:flex;background:var(--s1);border-bottom:1px solid var(--b);flex-shrink:0;overflow-x:auto;scrollbar-width:none;}
+.tabs::-webkit-scrollbar{display:none;}
+.tab{padding:10px 16px;font-family:'Barlow Condensed';font-weight:600;font-size:11px;letter-spacing:1.5px;text-transform:uppercase;color:var(--tx3);cursor:pointer;white-space:nowrap;border-bottom:2px solid transparent;flex-shrink:0;transition:all .2s;}
+.tab.active{color:var(--acc);border-bottom-color:var(--acc);}
+
+/* MAIN */
+#main{flex:1;overflow-y:auto;overflow-x:hidden;-webkit-overflow-scrolling:touch;}
+.page{display:none;padding:14px;}
+.page.active{display:block;}
+
+/* LOADING OVERLAY */
+#loading-overlay{display:none;position:absolute;inset:0;z-index:200;background:rgba(8,8,8,.97);flex-direction:column;align-items:center;justify-content:center;gap:16px;text-align:center;padding:24px;}
+#loading-overlay.show{display:flex;}
+.ring{width:56px;height:56px;border:3px solid var(--b);border-top-color:var(--acc);border-radius:50%;animation:spin 1s linear infinite;}
+@keyframes spin{to{transform:rotate(360deg);}}
+.ld-title{font-family:'Bebas Neue';font-size:26px;letter-spacing:3px;color:var(--acc);}
+.ld-msg{font-size:12px;letter-spacing:1.5px;color:var(--tx2);text-transform:uppercase;min-height:18px;}
+.ld-steps{display:flex;flex-direction:column;gap:6px;width:100%;max-width:300px;margin-top:8px;}
+.ld-step{display:flex;align-items:center;gap:10px;padding:8px 12px;border-radius:8px;background:var(--s1);border:1px solid var(--b);font-size:12px;color:var(--tx3);transition:all .3s;}
+.ld-step.done{border-color:#2a3a00;background:#0a1000;color:var(--tx);}
+.ld-step.active{border-color:#2a2800;background:#111000;color:var(--tx);}
+.ld-step.active .si{animation:spin 1s linear infinite;}
+.ld-step.done .si{color:var(--acc);}
+.si{font-size:14px;width:18px;flex-shrink:0;}
+
+/* BANCA STRIP */
+.banca-strip{background:linear-gradient(135deg,#111 0%,#161600 100%);border:1px solid #252500;border-radius:var(--r);padding:12px 14px;margin-bottom:14px;display:flex;align-items:center;justify-content:space-between;}
+.banca-lbl{font-size:9px;text-transform:uppercase;letter-spacing:2px;color:var(--tx3);margin-bottom:2px;}
+.banca-val{font-family:'Bebas Neue';font-size:26px;color:var(--acc);line-height:1;}
+.btn-sm{padding:6px 12px;border-radius:6px;font-size:11px;font-weight:600;letter-spacing:1px;text-transform:uppercase;cursor:pointer;border:1px solid var(--b);background:transparent;color:var(--tx2);}
+
+/* UPLOAD ZONE - PRIMEIRO */
+.upload-first{background:var(--s1);border:2px dashed var(--b);border-radius:var(--r);padding:20px 16px;margin-bottom:14px;text-align:center;cursor:pointer;position:relative;overflow:hidden;transition:border-color .2s;}
+.upload-first.has-img{border-color:var(--acc);border-style:solid;}
+.upload-first input{position:absolute;inset:0;opacity:0;cursor:pointer;width:100%;height:100%;}
+.upload-first-icon{font-size:32px;margin-bottom:8px;}
+.upload-first-title{font-family:'Barlow Condensed';font-weight:700;font-size:15px;letter-spacing:1px;margin-bottom:4px;}
+.upload-first-sub{font-size:12px;color:var(--tx3);}
+#prev-img{width:100%;border-radius:8px;max-height:180px;object-fit:cover;display:none;margin-top:10px;}
+
+/* CARD */
+.card{background:var(--s1);border:1px solid var(--b);border-radius:var(--r);padding:14px;margin-bottom:14px;}
+.card-lbl{font-family:'Barlow Condensed';font-size:10px;font-weight:600;letter-spacing:2px;text-transform:uppercase;color:var(--tx3);margin-bottom:10px;display:flex;align-items:center;gap:6px;}
+.card-lbl span{color:var(--acc);}
+
+/* FIELDS */
+.fields{display:flex;flex-direction:column;gap:10px;}
+.row{display:flex;gap:10px;}
+.field{flex:1;display:flex;flex-direction:column;gap:4px;}
+label{font-size:10px;text-transform:uppercase;letter-spacing:1.5px;color:var(--tx3);}
+input,select,textarea{background:var(--s2);border:1px solid var(--b);border-radius:var(--rs);color:var(--tx);font-family:'Barlow';font-size:14px;padding:10px 12px;width:100%;outline:none;transition:border-color .2s;-webkit-appearance:none;}
+input:focus,select:focus,textarea:focus{border-color:var(--acc);}
+input::placeholder,textarea::placeholder{color:var(--tx3);}
+select option{background:#222;}
+textarea{resize:none;height:60px;line-height:1.4;}
+
+/* ODDS */
+.odds-grid{display:grid;grid-template-columns:1fr 1fr 1fr;gap:8px;}
+.odd-chip{background:var(--s2);border:1px solid var(--b);border-radius:var(--rs);padding:8px;text-align:center;transition:border-color .2s;}
+.odd-chip:focus-within{border-color:var(--acc);}
+.odd-lbl{font-size:9px;letter-spacing:1.5px;text-transform:uppercase;color:var(--tx3);margin-bottom:2px;}
+.odd-chip input{background:transparent;border:none;text-align:center;font-family:'Bebas Neue';font-size:22px;color:var(--tx);padding:0;width:100%;}
+
+/* ANALYZE BTN */
+.analyze-btn{width:100%;padding:16px;background:var(--acc);border:none;border-radius:var(--r);font-family:'Bebas Neue';font-size:20px;letter-spacing:3px;color:#000;cursor:pointer;margin-bottom:14px;display:flex;align-items:center;justify-content:center;gap:10px;transition:transform .1s,opacity .2s;}
+.analyze-btn:active{transform:scale(.98);}
+.analyze-btn:disabled{opacity:.4;cursor:not-allowed;}
+.pulse{width:8px;height:8px;background:#000;border-radius:50%;animation:pulse 1s infinite;}
+@keyframes pulse{0%,100%{transform:scale(1);}50%{transform:scale(1.5);opacity:.5;}}
+
+/* RESULT */
+#result{display:none;}
+#result.show{display:block;}
+
+.fight-hdr{background:linear-gradient(135deg,var(--s1) 0%,#0d0d1a 100%);border:1px solid var(--b);border-radius:var(--r);padding:16px;margin-bottom:10px;text-align:center;}
+.fight-vs{font-family:'Bebas Neue';font-size:24px;letter-spacing:2px;line-height:1.2;}
+.fight-dt{font-size:11px;color:var(--tx3);letter-spacing:1px;text-transform:uppercase;margin-top:4px;}
+
+.verdict{display:flex;align-items:center;gap:12px;background:var(--s2);border:1px solid var(--b);border-radius:var(--r);padding:14px;margin-bottom:10px;}
+.verdict-em{font-size:28px;flex-shrink:0;}
+.verdict h3{font-family:'Barlow Condensed';font-weight:700;font-size:16px;margin-bottom:3px;}
+.verdict p{font-size:12px;color:var(--tx2);line-height:1.5;}
+
+/* APOSTAS */
+.apostas{display:flex;flex-direction:column;gap:10px;margin-bottom:10px;}
+.ap-card{background:var(--s1);border-radius:var(--r);padding:14px;border-left:4px solid transparent;}
+.ap-card.safe{border-left-color:var(--green);}
+.ap-card.moderate{border-left-color:var(--orange);}
+.ap-card.bold{border-left-color:var(--acc2);}
+.ap-tag{display:inline-flex;align-items:center;gap:4px;padding:3px 8px;border-radius:4px;font-size:9px;font-weight:700;letter-spacing:1.5px;text-transform:uppercase;margin-bottom:6px;}
+.ap-tag.safe{background:rgba(0,230,118,.12);color:var(--green);}
+.ap-tag.moderate{background:rgba(255,152,0,.12);color:var(--orange);}
+.ap-tag.bold{background:rgba(255,60,0,.12);color:var(--acc2);}
+.ap-title{font-family:'Barlow Condensed';font-weight:700;font-size:16px;margin-bottom:4px;}
+.ap-desc{font-size:12px;color:var(--tx2);line-height:1.5;margin-bottom:8px;}
+.ap-meta{display:flex;gap:12px;flex-wrap:wrap;margin-bottom:8px;}
+.ap-stat{font-size:11px;color:var(--tx3);}
+.ap-stat strong{color:var(--tx);}
+.stake-box{display:flex;align-items:center;justify-content:space-between;background:var(--s2);border-radius:8px;padding:8px 12px;}
+.stake-lbl{font-size:9px;text-transform:uppercase;letter-spacing:1.5px;color:var(--tx3);margin-bottom:2px;}
+.stake-val{font-family:'Bebas Neue';font-size:20px;color:var(--acc);}
+.stake-ret{font-family:'Bebas Neue';font-size:20px;color:var(--green);}
+
+/* SECTIONS */
+.sec{background:var(--s1);border:1px solid var(--b);border-radius:var(--r);margin-bottom:10px;overflow:hidden;}
+.sec-hdr{display:flex;align-items:center;justify-content:space-between;padding:12px 14px;cursor:pointer;user-select:none;-webkit-user-select:none;}
+.sec-hdr-l{display:flex;align-items:center;gap:8px;font-family:'Barlow Condensed';font-weight:700;font-size:12px;text-transform:uppercase;letter-spacing:1px;}
+.sec-icon{font-size:15px;}
+.chevron{font-size:11px;color:var(--tx3);transition:transform .3s;}
+.sec.open .chevron{transform:rotate(180deg);}
+.sec-body{display:none;padding:0 14px 14px;border-top:1px solid var(--b);}
+.sec.open .sec-body{display:block;}
+.sec-text{font-size:13px;color:var(--tx2);line-height:1.8;padding-top:12px;white-space:pre-wrap;}
+
+/* PROBS */
+.probs{display:grid;grid-template-columns:1fr 1fr;gap:8px;padding-top:12px;}
+.prob-box{background:var(--s2);border-radius:var(--rs);padding:10px;text-align:center;}
+.prob-val{font-family:'Bebas Neue';font-size:30px;line-height:1;}
+.prob-val.high{color:var(--green);}
+.prob-val.mid{color:var(--orange);}
+.prob-val.low{color:var(--red);}
+.prob-lbl{font-size:10px;text-transform:uppercase;letter-spacing:1px;color:var(--tx3);margin-top:2px;}
+
+/* STAT BARS */
+.stat-bars{display:flex;flex-direction:column;gap:10px;padding-top:12px;}
+.stat-row{display:flex;flex-direction:column;gap:4px;}
+.stat-labels{display:flex;justify-content:space-between;font-size:11px;color:var(--tx2);}
+.stat-track{height:4px;background:var(--s2);border-radius:2px;overflow:hidden;}
+.stat-fill{height:100%;border-radius:2px;background:linear-gradient(90deg,var(--acc3),var(--acc));transition:width 1.2s ease;}
+
+/* SOURCES */
+.sources{display:flex;gap:6px;flex-wrap:wrap;padding-top:10px;}
+.src{padding:4px 10px;border-radius:20px;border:1px solid var(--b);font-size:10px;color:var(--tx3);background:var(--s2);}
+.src.on{border-color:var(--acc);color:var(--acc);background:#0f1000;}
+
+/* DISCLAIMER */
+.disc{background:var(--s2);border:1px solid var(--b);border-radius:8px;padding:10px 14px;font-size:11px;color:var(--tx3);line-height:1.5;margin-top:14px;text-align:center;}
+
+/* CHAT */
+.chat-wrap{display:flex;flex-direction:column;height:calc(100dvh - 130px);}
+.chat-msgs{flex:1;overflow-y:auto;padding:12px 0;display:flex;flex-direction:column;gap:10px;-webkit-overflow-scrolling:touch;}
+.msg{display:flex;gap:8px;align-items:flex-start;max-width:94%;animation:fadeUp .3s ease;}
+@keyframes fadeUp{from{opacity:0;transform:translateY(8px);}to{opacity:1;transform:translateY(0);}}
+.msg.user{align-self:flex-end;flex-direction:row-reverse;}
+.av{width:30px;height:30px;border-radius:50%;display:flex;align-items:center;justify-content:center;font-size:14px;flex-shrink:0;background:var(--s2);}
+.msg.user .av{background:var(--acc);}
+.bubble{background:var(--s2);border:1px solid var(--b);border-radius:12px;padding:10px 14px;font-size:13px;line-height:1.6;color:var(--tx);}
+.msg.user .bubble{background:#161600;border-color:#252500;}
+.bubble.err{border-color:var(--red);background:#1a0000;}
+.chat-in{display:flex;gap:8px;padding-top:12px;border-top:1px solid var(--b);}
+.chat-input{flex:1;padding:12px 16px;border-radius:24px;background:var(--s2);border:1px solid var(--b);color:var(--tx);font-size:14px;outline:none;}
+.chat-input:focus{border-color:var(--acc);}
+.send{width:44px;height:44px;background:var(--acc);border:none;border-radius:50%;font-size:18px;cursor:pointer;display:flex;align-items:center;justify-content:center;flex-shrink:0;}
+.typing{display:flex;gap:5px;padding:12px 14px;background:var(--s2);border:1px solid var(--b);border-radius:12px;width:fit-content;}
+.tdot{width:6px;height:6px;border-radius:50%;background:var(--tx3);animation:tb 1.4s infinite;}
+.tdot:nth-child(2){animation-delay:.2s;}
+.tdot:nth-child(3){animation-delay:.4s;}
+@keyframes tb{0%,60%,100%{transform:translateY(0);}30%{transform:translateY(-6px);background:var(--acc);}}
+
+/* BANCA PAGE */
+.banca-hero{background:linear-gradient(135deg,var(--s1) 0%,#0e1200 100%);border:1px solid #252500;border-radius:var(--r);padding:20px;margin-bottom:14px;text-align:center;}
+.banca-big{font-family:'Bebas Neue';font-size:50px;color:var(--acc);line-height:1;}
+.banca-mtd{font-size:11px;color:var(--tx3);margin-top:4px;text-transform:uppercase;letter-spacing:1.5px;}
+.stats3{display:grid;grid-template-columns:1fr 1fr 1fr;gap:8px;margin-bottom:14px;}
+.s3{background:var(--s1);border:1px solid var(--b);border-radius:var(--rs);padding:10px;text-align:center;}
+.s3v{font-family:'Bebas Neue';font-size:22px;line-height:1;}
+.s3l{font-size:9px;text-transform:uppercase;letter-spacing:1px;color:var(--tx3);margin-top:2px;}
+.wv{color:var(--green);}
+.lv{color:var(--red);}
+
+/* HISTORY */
+.hist-list{display:flex;flex-direction:column;gap:8px;}
+.hist-item{display:flex;align-items:center;gap:12px;background:var(--s1);border:1px solid var(--b);border-radius:var(--rs);padding:10px 14px;}
+.hist-badge{width:30px;height:30px;border-radius:50%;display:flex;align-items:center;justify-content:center;font-size:13px;flex-shrink:0;}
+.hist-badge.win{background:rgba(0,230,118,.12);}
+.hist-badge.loss{background:rgba(255,68,68,.12);}
+.hist-badge.pending{background:rgba(255,152,0,.12);}
+.hist-main{flex:1;min-width:0;}
+.hist-fight{font-size:13px;font-weight:500;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;}
+.hist-meta{font-size:11px;color:var(--tx3);}
+.hist-res{text-align:right;flex-shrink:0;}
+.hist-amt{font-family:'Barlow Condensed';font-weight:700;font-size:15px;}
+.pos{color:var(--green);}
+.neg{color:var(--red);}
+.hist-odd{font-size:10px;color:var(--tx3);}
+
+/* EMPTY */
+.empty{display:flex;flex-direction:column;align-items:center;justify-content:center;padding:40px 24px;text-align:center;gap:10px;}
+.empty-ic{font-size:44px;}
+.empty-t{font-family:'Barlow Condensed';font-weight:700;font-size:18px;letter-spacing:1px;}
+.empty-s{font-size:12px;color:var(--tx3);max-width:200px;line-height:1.6;}
+
+/* GESTÃO */
+.method-cards{display:flex;flex-direction:column;gap:10px;margin-bottom:14px;}
+.mc{background:var(--s1);border:1px solid var(--b);border-radius:var(--r);padding:14px;cursor:pointer;transition:all .2s;position:relative;}
+.mc.active{border-color:var(--acc);background:#0d0d00;}
+.mc-radio{position:absolute;top:14px;right:14px;width:16px;height:16px;border-radius:50%;border:2px solid var(--b);transition:all .2s;}
+.mc.active .mc-radio{border-color:var(--acc);background:var(--acc);}
+.mc-name{font-family:'Barlow Condensed';font-weight:700;font-size:16px;margin-bottom:4px;}
+.mc-desc{font-size:12px;color:var(--tx2);line-height:1.5;}
+.badge{display:inline-block;margin-top:6px;padding:2px 8px;border-radius:4px;font-size:9px;font-weight:700;letter-spacing:1.5px;text-transform:uppercase;}
+.badge-r{background:rgba(232,255,0,.12);color:var(--acc);}
+.badge-c{background:rgba(0,212,255,.12);color:var(--acc3);}
+
+/* MODAL */
+.modal-ov{display:none;position:fixed;inset:0;z-index:300;background:rgba(0,0,0,.85);backdrop-filter:blur(4px);align-items:flex-end;}
+.modal-ov.show{display:flex;}
+.modal-sh{background:var(--s1);border-top:1px solid var(--b);border-radius:16px 16px 0 0;padding:20px 16px 36px;width:100%;animation:sUp .3s ease;}
+@keyframes sUp{from{transform:translateY(100%);}to{transform:translateY(0);}}
+.modal-handle{width:36px;height:4px;background:var(--b);border-radius:2px;margin:0 auto 14px;}
+.modal-title{font-family:'Barlow Condensed';font-weight:700;font-size:18px;letter-spacing:1px;margin-bottom:14px;}
+.modal-flds{display:flex;flex-direction:column;gap:12px;}
+.modal-flds input,.modal-flds select{font-size:16px;padding:14px;}
+.modal-btn{width:100%;padding:15px;background:var(--acc);border:none;border-radius:var(--r);font-family:'Bebas Neue';font-size:18px;letter-spacing:2px;color:#000;cursor:pointer;margin-top:14px;}
+
+#main::-webkit-scrollbar{width:2px;}
+#main::-webkit-scrollbar-thumb{background:var(--b);border-radius:1px;}
 </style>
 </head>
 <body>
 <div id="app">
 
-  <!-- LOADING OVERLAY -->
-  <div id="loading-overlay">
-    <div class="loading-ring"></div>
-    <div style="font-family:'Bebas Neue';font-size:28px;letter-spacing:3px;color:var(--accent)">ANALISANDO</div>
-    <div class="loading-status" id="loading-msg">Iniciando...</div>
-    <div class="loading-steps" id="loading-steps">
-      <div class="loading-step" id="step-search"><span class="step-icon">🔍</span> Buscando notícias e dados recentes</div>
-      <div class="loading-step" id="step-stats"><span class="step-icon">📊</span> Consultando estatísticas técnicas</div>
-      <div class="loading-step" id="step-history"><span class="step-icon">📜</span> Analisando histórico de lutas</div>
-      <div class="loading-step" id="step-odds"><span class="step-icon">💹</span> Calculando odds e probabilidades</div>
-      <div class="loading-step" id="step-ai"><span class="step-icon">🧠</span> Oracle formando opinião</div>
-    </div>
-  </div>
-
-  <!-- MODAL BANCA -->
-  <div class="modal-overlay" id="banca-modal" onclick="closeBancaModal(event)">
-    <div class="modal-sheet">
-      <div class="modal-handle"></div>
-      <div class="modal-title">💰 CONFIGURAR BANCA</div>
-      <div class="modal-fields">
-        <div class="field">
-          <label>Valor Total da Banca (R$)</label>
-          <input type="number" id="modal-banca-val" placeholder="Ex: 500.00" inputmode="decimal">
-        </div>
-        <div class="field">
-          <label>Método de Gestão</label>
-          <select id="modal-metodo">
-            <option value="kelly">Kelly Criterion (Recomendado)</option>
-            <option value="flat">Flat Betting (Conservador)</option>
-            <option value="percent">% Fixa da Banca</option>
-          </select>
-        </div>
-        <div class="field" id="percent-field" style="display:none">
-          <label>% por aposta</label>
-          <input type="number" id="modal-percent" placeholder="Ex: 3" max="10" min="1">
-        </div>
-      </div>
-      <button class="modal-btn" onclick="saveBanca()">SALVAR BANCA</button>
-    </div>
-  </div>
-
-  <!-- HEADER -->
-  <header>
-    <div class="logo">
-      <div class="logo-icon">🥊</div>
-      <div>
-        <div class="logo-text">Fight Oracle</div>
-        <div class="logo-sub">AI de Apostas em Lutas</div>
-      </div>
-    </div>
-    <div class="header-actions">
-      <button class="icon-btn" onclick="openBancaModal()" title="Configurar Banca">💰</button>
-      <button class="icon-btn" onclick="clearAll()" title="Nova análise">🔄</button>
-    </div>
-  </header>
-
-  <!-- TABS -->
-  <div class="tabs">
-    <div class="tab active" onclick="showPage('analise')">🔎 Análise</div>
-    <div class="tab" onclick="showPage('critico')">🗣️ Crítico</div>
-    <div class="tab" onclick="showPage('banca')">📊 Banca</div>
-    <div class="tab" onclick="showPage('gestao')">⚙️ Gestão</div>
-  </div>
-
-  <!-- MAIN -->
-  <div id="main">
-
-    <!-- ===== ANÁLISE ===== -->
-    <div id="page-analise" class="page active">
-
-      <!-- BANCA STRIP -->
-      <div class="banca-strip">
-        <div>
-          <div class="banca-label">💰 Banca Atual</div>
-          <div class="banca-value" id="banca-display">R$ 0,00</div>
-        </div>
-        <div class="banca-actions">
-          <button class="btn-xs outline" onclick="openBancaModal()">Editar</button>
-        </div>
-      </div>
-
-      <!-- INPUT LUTA -->
-      <div class="fight-input-card">
-        <div class="card-title">⚔️ <span>Nova Luta</span></div>
-        <div class="fight-fields">
-
-          <div class="field-row">
-            <div class="field">
-              <label>Lutador A</label>
-              <input type="text" id="f-lut-a" placeholder="Ex: Islam Makhachev">
-            </div>
-            <div class="field">
-              <label>Lutador B</label>
-              <input type="text" id="f-lut-b" placeholder="Ex: Dustin Poirier">
-            </div>
-          </div>
-
-          <div class="field-row">
-            <div class="field">
-              <label>Modalidade</label>
-              <select id="f-modal">
-                <option value="MMA">MMA / UFC</option>
-                <option value="Boxe">Boxe</option>
-                <option value="Kickboxing">Kickboxing</option>
-                <option value="Muay Thai">Muay Thai</option>
-              </select>
-            </div>
-            <div class="field">
-              <label>Evento / Data</label>
-              <input type="text" id="f-evento" placeholder="Ex: UFC 315 / 17 mai">
-            </div>
-          </div>
-
-          <!-- ODDS -->
-          <div style="margin-top:4px">
-            <label style="display:block;margin-bottom:6px">Odds (da sua casa de apostas)</label>
-            <div class="odds-row">
-              <div class="odds-chip" id="chip-a" onclick="selectChip('a')">
-                <div class="odds-chip-label" id="chip-a-label">Lut. A</div>
-                <input class="odds-chip-val" id="odd-a" type="number" placeholder="1.50" step="0.01" inputmode="decimal" onclick="event.stopPropagation()">
-              </div>
-              <div class="odds-chip" id="chip-draw" onclick="selectChip('draw')">
-                <div class="odds-chip-label">Empate</div>
-                <input class="odds-chip-val" id="odd-draw" type="number" placeholder="—" step="0.01" inputmode="decimal" onclick="event.stopPropagation()">
-              </div>
-              <div class="odds-chip" id="chip-b" onclick="selectChip('b')">
-                <div class="odds-chip-label" id="chip-b-label">Lut. B</div>
-                <input class="odds-chip-val" id="odd-b" type="number" placeholder="2.80" step="0.01" inputmode="decimal" onclick="event.stopPropagation()">
-              </div>
-            </div>
-          </div>
-
-          <!-- UPLOAD -->
-          <div class="field">
-            <label>Print da casa de apostas (opcional)</label>
-            <div class="upload-zone" id="upload-zone">
-              <input type="file" accept="image/*" id="img-input" onchange="handleImg(event)">
-              <div class="upload-icon">📸</div>
-              <div class="upload-text">Tire foto ou selecione o print das odds</div>
-              <img id="preview-img" alt="Preview">
-            </div>
-          </div>
-
-          <!-- CONTEXTO -->
-          <div class="field">
-            <label>Contexto adicional (opcional)</label>
-            <textarea id="f-contexto" placeholder="Ex: luta principal, Makhachev vem de 2 meses sem treino com contusão..."></textarea>
-          </div>
-
-        </div>
-      </div>
-
-      <!-- ANALYZE BTN -->
-      <button class="analyze-btn" id="analyze-btn" onclick="analyze()">
-        <div class="pulse"></div>
-        ORACLE, ANALISA ESSA LUTA
-      </button>
-
-      <!-- RESULT SECTION -->
-      <div id="result-section">
-
-        <!-- FIGHT HEADER -->
-        <div class="fight-header" id="r-fight-header">
-          <div class="fight-vs" id="r-fight-vs">—</div>
-          <div class="fight-detail" id="r-fight-detail">—</div>
-        </div>
-
-        <!-- VERDICT -->
-        <div class="verdict-bar" id="r-verdict">
-          <div class="verdict-emoji" id="r-verdict-emoji">🤔</div>
-          <div class="verdict-text">
-            <h3 id="r-verdict-title">—</h3>
-            <p id="r-verdict-sub">—</p>
-          </div>
-        </div>
-
-        <!-- APOSTAS -->
-        <div class="apostas-grid" id="r-apostas"></div>
-
-        <!-- PROB GAUGES -->
-        <div class="analysis-section open">
-          <div class="analysis-header" onclick="toggleSection(this)">
-            <div class="analysis-header-left"><span class="analysis-icon">🎯</span> Probabilidades</div>
-            <span class="analysis-chevron">▼</span>
-          </div>
-          <div class="analysis-body">
-            <div class="prob-gauges" id="r-probs"></div>
-          </div>
-        </div>
-
-        <!-- STATS -->
-        <div class="analysis-section">
-          <div class="analysis-header" onclick="toggleSection(this)">
-            <div class="analysis-header-left"><span class="analysis-icon">📊</span> Stats Comparativos</div>
-            <span class="analysis-chevron">▼</span>
-          </div>
-          <div class="analysis-body">
-            <div class="stat-bars" id="r-stats"></div>
-          </div>
-        </div>
-
-        <!-- ANÁLISE TÉCNICA -->
-        <div class="analysis-section">
-          <div class="analysis-header" onclick="toggleSection(this)">
-            <div class="analysis-header-left"><span class="analysis-icon">🧠</span> Análise Técnica</div>
-            <span class="analysis-chevron">▼</span>
-          </div>
-          <div class="analysis-body">
-            <div class="analysis-text" id="r-tecnica">—</div>
-          </div>
-        </div>
-
-        <!-- CENÁRIOS -->
-        <div class="analysis-section">
-          <div class="analysis-header" onclick="toggleSection(this)">
-            <div class="analysis-header-left"><span class="analysis-icon">🎬</span> Como Pode Terminar</div>
-            <span class="analysis-chevron">▼</span>
-          </div>
-          <div class="analysis-body">
-            <div class="analysis-text" id="r-cenarios">—</div>
-          </div>
-        </div>
-
-        <!-- ALERTAS -->
-        <div class="analysis-section">
-          <div class="analysis-header" onclick="toggleSection(this)">
-            <div class="analysis-header-left"><span class="analysis-icon">⚠️</span> Alertas do Oracle</div>
-            <span class="analysis-chevron">▼</span>
-          </div>
-          <div class="analysis-body">
-            <div class="analysis-text" id="r-alertas">—</div>
-          </div>
-        </div>
-
-        <!-- FONTES -->
-        <div class="analysis-section">
-          <div class="analysis-header" onclick="toggleSection(this)">
-            <div class="analysis-header-left"><span class="analysis-icon">🌐</span> Fontes Consultadas</div>
-            <span class="analysis-chevron">▼</span>
-          </div>
-          <div class="analysis-body">
-            <div class="sources-row" id="r-sources"></div>
-          </div>
-        </div>
-
-        <div class="disclaimer">
-          ⚠️ O Oracle é uma ferramenta de análise. Apostas envolvem risco. Aposte com responsabilidade e apenas o que pode perder.
-        </div>
-
-        <div style="height:20px"></div>
-      </div>
-    </div>
-
-    <!-- ===== CRÍTICO ===== -->
-    <div id="page-critico" class="page">
-      <div class="chat-container">
-        <div class="chat-messages" id="chat-messages">
-          <div class="msg">
-            <div class="msg-avatar">🥊</div>
-            <div class="msg-bubble">Ei! Sou o modo <strong>Crítico</strong> do Oracle. Faça uma análise primeiro e depois me traga sua opinião. Vou ser direto: se você tiver errado, vou te falar.</div>
-          </div>
-        </div>
-        <div class="chat-input-row">
-          <input class="chat-input" id="chat-input" placeholder="Fala o que acha da aposta..." onkeydown="chatKeydown(event)">
-          <button class="send-btn" onclick="sendChat()">➤</button>
-        </div>
-      </div>
-    </div>
-
-    <!-- ===== BANCA ===== -->
-    <div id="page-banca" class="page">
-      <div class="banca-header">
-        <div class="banca-tag">💰 Banca Total</div>
-        <div class="banca-big" id="banca-big">R$ 0,00</div>
-        <div style="font-size:12px;color:var(--text3);margin-top:4px" id="banca-method-label">Configure sua banca</div>
-        <button class="btn-xs primary" style="margin-top:12px" onclick="openBancaModal()">CONFIGURAR BANCA</button>
-      </div>
-
-      <div class="banca-stats-row">
-        <div class="banca-stat-card">
-          <div class="banca-stat-val win-val" id="stat-wins">0</div>
-          <div class="banca-stat-lbl">✅ Ganhos</div>
-        </div>
-        <div class="banca-stat-card">
-          <div class="banca-stat-val loss-val" id="stat-losses">0</div>
-          <div class="banca-stat-lbl">❌ Perdas</div>
-        </div>
-        <div class="banca-stat-card">
-          <div class="banca-stat-val" id="stat-roi" style="color:var(--text)">0%</div>
-          <div class="banca-stat-lbl">📈 ROI</div>
-        </div>
-      </div>
-
-      <div class="card-title">📋 <span>Histórico</span></div>
-      <div class="history-list" id="history-list">
-        <div class="empty-state">
-          <div class="empty-icon">📭</div>
-          <div class="empty-title">Sem histórico</div>
-          <div class="empty-text">Faça sua primeira análise e registre a aposta</div>
-        </div>
-      </div>
-    </div>
-
-    <!-- ===== GESTÃO ===== -->
-    <div id="page-gestao" class="page">
-      <div class="card-title" style="margin-bottom:12px">⚙️ <span>Método de Gestão de Banca</span></div>
-      <p style="font-size:13px;color:var(--text2);margin-bottom:16px;line-height:1.6">O Oracle analisou os melhores métodos para apostas em lutas e recomenda o <strong style="color:var(--accent)">Kelly Criterion</strong> por maximizar o crescimento da banca a longo prazo considerando a vantagem real.</p>
-
-      <div class="method-cards">
-        <div class="method-card active" id="method-kelly" onclick="selectMethod('kelly')">
-          <div class="method-card-radio"></div>
-          <div class="method-name">Kelly Criterion</div>
-          <div class="method-desc">Calcula o stake ideal baseado na sua vantagem real (edge) sobre a casa. Maximiza o crescimento da banca no longo prazo. Usa a fórmula: f* = (bp - q) / b, onde b = odd - 1, p = sua probabilidade estimada, q = 1 - p.</div>
-          <span class="method-badge badge-recommended">✓ Recomendado para lutas</span>
-        </div>
-        <div class="method-card" id="method-flat" onclick="selectMethod('flat')">
-          <div class="method-card-radio"></div>
-          <div class="method-name">Flat Betting</div>
-          <div class="method-desc">Aposta sempre o mesmo valor fixo independente da odd. Mais simples e conservador. Indicado pra quem está começando ou quer controle máximo do risco.</div>
-          <span class="method-badge badge-conservative">Conservador</span>
-        </div>
-        <div class="method-card" id="method-percent" onclick="selectMethod('percent')">
-          <div class="method-card-radio"></div>
-          <div class="method-name">% Fixa da Banca</div>
-          <div class="method-desc">Aposta sempre um % fixo da banca atual (recomendado 2-3%). Adapta o valor conforme cresce ou reduz a banca. Equilibrado entre Kelly e Flat.</div>
-          <span class="method-badge badge-conservative">Equilibrado</span>
-        </div>
-      </div>
-
-      <div class="card-title" style="margin-bottom:12px">🌐 <span>Fontes de Dados</span></div>
-      <div class="analysis-section open">
-        <div class="analysis-header" onclick="toggleSection(this)">
-          <div class="analysis-header-left"><span class="analysis-icon">🥊</span> MMA / UFC</div>
-          <span class="analysis-chevron">▼</span>
-        </div>
-        <div class="analysis-body">
-          <div class="analysis-text">• <strong>UFCStats.com</strong> — Estatísticas oficiais do UFC: golpes significativos, precisão, tentativas de takedown, tempo de controle, quedas.\n\n• <strong>Tapology.com</strong> — Maior banco de dados de MMA do mundo: histórico completo, rankings, eventos futuros.\n\n• <strong>Sherdog.com</strong> — Perfis e records detalhados de lutadores, fight finder.\n\n• <strong>FightMatrix.com</strong> — Rankings objetivos baseados em força de oponentes e desempenho recente.\n\n• <strong>MMA.Social / StatsFight</strong> — Analytics avançados, comparação lado a lado, tendências por divisão.\n\n• <strong>Google News</strong> — Notícias recentes: lesões, camp de treino, peso, declarações.</div>
-        </div>
-      </div>
-      <div class="analysis-section" style="margin-top:8px">
-        <div class="analysis-header" onclick="toggleSection(this)">
-          <div class="analysis-header-left"><span class="analysis-icon">🥊</span> Boxe</div>
-          <span class="analysis-chevron">▼</span>
-        </div>
-        <div class="analysis-body">
-          <div class="analysis-text">• <strong>BoxRec.com</strong> — Banco oficial do boxe: +3M de bouts, records completos, rankings por divisão, histórico completo de todos os lutadores.\n\n• <strong>Box.Live</strong> — Perfis atualizados, resultados recentes, próximas lutas.\n\n• <strong>CompuBox</strong> — Punch stats oficiais: golpes lançados, conectados, jab, power punch.\n\n• <strong>ESPN Boxing</strong> — Cobertura e análise de alto nível.\n\n• <strong>The Ring Magazine</strong> — Rankings históricos e análise técnica.\n\n• <strong>Google News</strong> — Notícias recentes: preparo físico, sparring, declarações de camp.</div>
-        </div>
-      </div>
-      <div style="height:20px"></div>
-    </div>
-
+<!-- LOADING -->
+<div id="loading-overlay">
+  <div class="ring"></div>
+  <div class="ld-title">ANALISANDO</div>
+  <div class="ld-msg" id="ld-msg">Iniciando...</div>
+  <div class="ld-steps">
+    <div class="ld-step" id="st0"><span class="si">📸</span> Lendo print da casa de apostas</div>
+    <div class="ld-step" id="st1"><span class="si">🔍</span> Buscando notícias e dados recentes</div>
+    <div class="ld-step" id="st2"><span class="si">📊</span> Consultando estatísticas técnicas</div>
+    <div class="ld-step" id="st3"><span class="si">📜</span> Analisando histórico de lutas</div>
+    <div class="ld-step" id="st4"><span class="si">🧠</span> Oracle formando opinião final</div>
   </div>
 </div>
 
+<!-- MODAL BANCA -->
+<div class="modal-ov" id="banca-modal" onclick="closeBancaModal(event)">
+  <div class="modal-sh">
+    <div class="modal-handle"></div>
+    <div class="modal-title">💰 Configurar Banca</div>
+    <div class="modal-flds">
+      <div class="field"><label>Valor Total da Banca (R$)</label><input type="number" id="m-banca" placeholder="Ex: 200.00" inputmode="decimal"></div>
+      <div class="field"><label>Método de Gestão</label>
+        <select id="m-metodo" onchange="togglePercField()">
+          <option value="kelly">Kelly Criterion (Recomendado)</option>
+          <option value="flat">Flat Betting (Conservador)</option>
+          <option value="percent">% Fixa da Banca</option>
+        </select>
+      </div>
+      <div class="field" id="perc-field" style="display:none"><label>% por aposta</label><input type="number" id="m-perc" placeholder="Ex: 3" max="10" min="1"></div>
+    </div>
+    <button class="modal-btn" onclick="saveBanca()">SALVAR</button>
+  </div>
+</div>
+
+<!-- HEADER -->
+<header>
+  <div class="logo">
+    <div class="logo-icon">🥊</div>
+    <div><div class="logo-text">Fight Oracle</div><div class="logo-sub">AI · Apostas em Lutas</div></div>
+  </div>
+  <div style="display:flex;gap:8px;">
+    <div class="hbtn" onclick="openBancaModal()">💰</div>
+    <div class="hbtn" onclick="resetAll()">🔄</div>
+  </div>
+</header>
+
+<!-- TABS -->
+<div class="tabs">
+  <div class="tab active" onclick="goTab('analise',0)">🔎 Análise</div>
+  <div class="tab" onclick="goTab('critico',1)">🗣️ Crítico</div>
+  <div class="tab" onclick="goTab('banca',2)">📊 Banca</div>
+  <div class="tab" onclick="goTab('gestao',3)">⚙️ Gestão</div>
+</div>
+
+<!-- MAIN -->
+<div id="main">
+
+  <!-- ANÁLISE -->
+  <div id="page-analise" class="page active">
+
+    <div class="banca-strip">
+      <div><div class="banca-lbl">💰 Banca Atual</div><div class="banca-val" id="banca-display">R$ 0,00</div></div>
+      <button class="btn-sm" onclick="openBancaModal()">Editar</button>
+    </div>
+
+    <!-- UPLOAD PRIMEIRO -->
+    <div class="upload-first" id="upload-zone">
+      <input type="file" accept="image/*" id="img-input" onchange="handleImg(event)">
+      <div id="upload-placeholder">
+        <div class="upload-first-icon">📸</div>
+        <div class="upload-first-title">Envie o print da casa de apostas</div>
+        <div class="upload-first-sub">O Oracle vai identificar os lutadores, odds e preencher tudo automaticamente</div>
+      </div>
+      <img id="prev-img" alt="Preview">
+    </div>
+
+    <!-- CAMPOS -->
+    <div class="card">
+      <div class="card-lbl">⚔️ <span>Dados da Luta</span></div>
+      <div class="fields">
+        <div class="row">
+          <div class="field"><label>Lutador A</label><input type="text" id="f-a" placeholder="Ex: Islam Makhachev"></div>
+          <div class="field"><label>Lutador B</label><input type="text" id="f-b" placeholder="Ex: Dustin Poirier"></div>
+        </div>
+        <div class="row">
+          <div class="field"><label>Modalidade</label>
+            <select id="f-modal">
+              <option value="MMA">MMA / UFC</option>
+              <option value="Boxe">Boxe</option>
+              <option value="Kickboxing">Kickboxing</option>
+              <option value="Muay Thai">Muay Thai</option>
+            </select>
+          </div>
+          <div class="field"><label>Evento / Data</label><input type="text" id="f-evento" placeholder="Ex: UFC 315 / 17 mai"></div>
+        </div>
+        <div>
+          <label style="display:block;margin-bottom:6px;">Odds da Casa de Apostas</label>
+          <div class="odds-grid">
+            <div class="odd-chip"><div class="odd-lbl" id="odd-lbl-a">Lut. A</div><input type="number" id="odd-a" placeholder="1.50" step="0.01" inputmode="decimal"></div>
+            <div class="odd-chip"><div class="odd-lbl">Empate</div><input type="number" id="odd-draw" placeholder="—" step="0.01" inputmode="decimal"></div>
+            <div class="odd-chip"><div class="odd-lbl" id="odd-lbl-b">Lut. B</div><input type="number" id="odd-b" placeholder="2.80" step="0.01" inputmode="decimal"></div>
+          </div>
+        </div>
+        <div class="field"><label>Contexto extra (opcional)</label><textarea id="f-ctx" placeholder="Ex: lesão, camp de treino, declarações recentes..."></textarea></div>
+      </div>
+    </div>
+
+    <button class="analyze-btn" id="analyze-btn" onclick="analyze()">
+      <div class="pulse"></div>
+      ORACLE, ANALISA ESSA LUTA
+    </button>
+
+    <!-- RESULTADO -->
+    <div id="result">
+      <div class="fight-hdr">
+        <div class="fight-vs" id="r-vs">—</div>
+        <div class="fight-dt" id="r-dt">—</div>
+      </div>
+
+      <div class="verdict" id="r-verdict">
+        <div class="verdict-em" id="r-em">🤔</div>
+        <div><h3 id="r-vtitle">—</h3><p id="r-vsub">—</p></div>
+      </div>
+
+      <div class="apostas" id="r-apostas"></div>
+
+      <div class="sec open">
+        <div class="sec-hdr" onclick="toggleSec(this)">
+          <div class="sec-hdr-l"><span class="sec-icon">🎯</span> Probabilidades</div>
+          <span class="chevron">▼</span>
+        </div>
+        <div class="sec-body"><div class="probs" id="r-probs"></div></div>
+      </div>
+
+      <div class="sec">
+        <div class="sec-hdr" onclick="toggleSec(this)">
+          <div class="sec-hdr-l"><span class="sec-icon">📊</span> Stats Comparativos</div>
+          <span class="chevron">▼</span>
+        </div>
+        <div class="sec-body"><div class="stat-bars" id="r-stats"></div></div>
+      </div>
+
+      <div class="sec">
+        <div class="sec-hdr" onclick="toggleSec(this)">
+          <div class="sec-hdr-l"><span class="sec-icon">🧠</span> Análise Técnica</div>
+          <span class="chevron">▼</span>
+        </div>
+        <div class="sec-body"><div class="sec-text" id="r-tecnica">—</div></div>
+      </div>
+
+      <div class="sec">
+        <div class="sec-hdr" onclick="toggleSec(this)">
+          <div class="sec-hdr-l"><span class="sec-icon">🎬</span> Como Pode Terminar</div>
+          <span class="chevron">▼</span>
+        </div>
+        <div class="sec-body"><div class="sec-text" id="r-cenarios">—</div></div>
+      </div>
+
+      <div class="sec">
+        <div class="sec-hdr" onclick="toggleSec(this)">
+          <div class="sec-hdr-l"><span class="sec-icon">⚠️</span> Alertas do Oracle</div>
+          <span class="chevron">▼</span>
+        </div>
+        <div class="sec-body"><div class="sec-text" id="r-alertas">—</div></div>
+      </div>
+
+      <div class="sec">
+        <div class="sec-hdr" onclick="toggleSec(this)">
+          <div class="sec-hdr-l"><span class="sec-icon">🌐</span> Fontes Consultadas</div>
+          <span class="chevron">▼</span>
+        </div>
+        <div class="sec-body"><div class="sources" id="r-sources"></div></div>
+      </div>
+
+      <div class="disc">⚠️ O Oracle é uma ferramenta de análise. Apostas envolvem risco. Aposte com responsabilidade e apenas o que pode perder.</div>
+      <div style="height:20px"></div>
+    </div>
+  </div>
+
+  <!-- CRÍTICO -->
+  <div id="page-critico" class="page">
+    <div class="chat-wrap">
+      <div class="chat-msgs" id="chat-msgs">
+        <div class="msg">
+          <div class="av">🥊</div>
+          <div class="bubble">Modo <strong>Crítico</strong> ativo. Faça uma análise primeiro, depois me traga sua opinião sobre a aposta. Vou ser direto — se você tiver errado, eu digo.</div>
+        </div>
+      </div>
+      <div class="chat-in">
+        <input class="chat-input" id="chat-inp" placeholder="O que você acha da aposta?" onkeydown="if(event.key==='Enter')sendMsg()">
+        <button class="send" onclick="sendMsg()">➤</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- BANCA -->
+  <div id="page-banca" class="page">
+    <div class="banca-hero">
+      <div class="banca-lbl">💰 Banca Total</div>
+      <div class="banca-big" id="banca-big">R$ 0,00</div>
+      <div class="banca-mtd" id="banca-mtd-lbl">Configure sua banca</div>
+      <button class="btn-sm" style="margin-top:12px;border-color:var(--acc);color:var(--acc);" onclick="openBancaModal()">CONFIGURAR</button>
+    </div>
+    <div class="stats3">
+      <div class="s3"><div class="s3v wv" id="st-wins">0</div><div class="s3l">✅ Ganhos</div></div>
+      <div class="s3"><div class="s3v lv" id="st-losses">0</div><div class="s3l">❌ Perdas</div></div>
+      <div class="s3"><div class="s3v" id="st-roi" style="color:var(--tx)">0%</div><div class="s3l">📈 ROI</div></div>
+    </div>
+    <div class="card-lbl" style="margin-bottom:10px;">📋 <span>Histórico</span></div>
+    <div class="hist-list" id="hist-list">
+      <div class="empty"><div class="empty-ic">📭</div><div class="empty-t">Sem histórico</div><div class="empty-s">Faça sua primeira análise e registre a aposta aqui</div></div>
+    </div>
+    <div style="height:20px"></div>
+  </div>
+
+  <!-- GESTÃO -->
+  <div id="page-gestao" class="page">
+    <div class="card-lbl" style="margin-bottom:10px;">⚙️ <span>Método de Gestão de Banca</span></div>
+    <p style="font-size:13px;color:var(--tx2);margin-bottom:14px;line-height:1.6;">O Oracle analisou os melhores métodos para apostas em lutas. O <strong style="color:var(--acc)">Kelly Criterion</strong> é o mais eficaz para maximizar crescimento a longo prazo.</p>
+    <div class="method-cards">
+      <div class="mc active" id="mc-kelly" onclick="setMethod('kelly')">
+        <div class="mc-radio"></div>
+        <div class="mc-name">Kelly Criterion</div>
+        <div class="mc-desc">Calcula o stake ideal com base no seu edge real sobre a casa. Fórmula: f* = (bp − q) / b. Onde b = odd−1, p = sua probabilidade estimada, q = 1−p. Usa meia-Kelly (50%) por segurança.</div>
+        <span class="badge badge-r">✓ Recomendado para lutas</span>
+      </div>
+      <div class="mc" id="mc-flat" onclick="setMethod('flat')">
+        <div class="mc-radio"></div>
+        <div class="mc-name">Flat Betting</div>
+        <div class="mc-desc">Sempre aposta o mesmo valor fixo (5% da banca). Simples, conservador, ideal para iniciantes ou apostas de baixa confiança.</div>
+        <span class="badge badge-c">Conservador</span>
+      </div>
+      <div class="mc" id="mc-percent" onclick="setMethod('percent')">
+        <div class="mc-radio"></div>
+        <div class="mc-name">% Fixa da Banca</div>
+        <div class="mc-desc">Aposta sempre um % fixo da banca atual. Adapta o valor conforme a banca cresce ou diminui. Equilibrado entre Kelly e Flat.</div>
+        <span class="badge badge-c">Equilibrado</span>
+      </div>
+    </div>
+
+    <div class="card-lbl" style="margin-bottom:10px;">🌐 <span>Fontes de Dados do Oracle</span></div>
+    <div class="sec open">
+      <div class="sec-hdr" onclick="toggleSec(this)">
+        <div class="sec-hdr-l"><span class="sec-icon">🥊</span> MMA / UFC</div>
+        <span class="chevron">▼</span>
+      </div>
+      <div class="sec-body">
+        <div class="sec-text">• UFCStats.com — Estatísticas oficiais: striking, takedowns, tempo de controle, quedas.\n\n• Tapology.com — Maior banco MMA: histórico completo, rankings, eventos.\n\n• Sherdog.com — Perfis e records de lutadores, fight finder.\n\n• FightMatrix.com — Rankings objetivos por força de oponentes.\n\n• Google News — Notícias: lesões, camp de treino, peso, declarações.</div>
+      </div>
+    </div>
+    <div class="sec" style="margin-top:8px;">
+      <div class="sec-hdr" onclick="toggleSec(this)">
+        <div class="sec-hdr-l"><span class="sec-icon">🥊</span> Boxe</div>
+        <span class="chevron">▼</span>
+      </div>
+      <div class="sec-body">
+        <div class="sec-text">• BoxRec.com — Banco oficial: +3M bouts, records completos, rankings.\n\n• CompuBox — Punch stats oficiais: golpes conectados, jab, power punch.\n\n• ESPN Boxing — Cobertura e análise.\n\n• The Ring Magazine — Rankings históricos e análise técnica.\n\n• Google News — Notícias: preparo, sparring, camp.</div>
+      </div>
+    </div>
+    <div style="height:20px"></div>
+  </div>
+
+</div><!-- /main -->
+</div><!-- /app -->
+
 <script>
 // ── STATE ──
-let state = {
-  banca: 0,
-  bancaOriginal: 0,
-  method: 'kelly',
-  percent: 3,
-  history: [],
-  lastAnalysis: null,
-  chatHistory: [],
-};
+let S = { banca: 0, bancaOrig: 0, method: 'kelly', percent: 3, history: [], lastAnalysis: null, chatCtx: [] };
 
-// Load from localStorage
-function loadState() {
-  try {
-    const saved = localStorage.getItem('fight_oracle_state');
-    if (saved) {
-      const s = JSON.parse(saved);
-      state = { ...state, ...s };
-    }
-  } catch(e) {}
-  renderBanca();
-  renderHistory();
-  renderMethod();
+function loadS() {
+  try { const d = localStorage.getItem('fo_state'); if(d) S = {...S,...JSON.parse(d)}; } catch(e){}
+  renderBanca(); renderHist(); renderMethod();
 }
-
-function saveState() {
-  try { localStorage.setItem('fight_oracle_state', JSON.stringify(state)); } catch(e) {}
-}
+function saveS() { try { localStorage.setItem('fo_state', JSON.stringify(S)); } catch(e){} }
 
 // ── TABS ──
-function showPage(id) {
+function goTab(id, idx) {
   document.querySelectorAll('.page').forEach(p => p.classList.remove('active'));
   document.querySelectorAll('.tab').forEach(t => t.classList.remove('active'));
   document.getElementById('page-' + id).classList.add('active');
-  const tabs = document.querySelectorAll('.tab');
-  const idx = { analise:0, critico:1, banca:2, gestao:3 };
-  tabs[idx[id]]?.classList.add('active');
+  document.querySelectorAll('.tab')[idx].classList.add('active');
   document.getElementById('main').scrollTop = 0;
 }
 
-// ── BANCA MODAL ──
+// ── BANCA ──
 function openBancaModal() {
-  document.getElementById('modal-banca-val').value = state.bancaOriginal || '';
-  document.getElementById('modal-metodo').value = state.method;
-  document.getElementById('modal-percent').value = state.percent;
-  document.getElementById('modal-metodo').onchange = function() {
-    document.getElementById('percent-field').style.display = this.value === 'percent' ? 'flex' : 'none';
-  };
-  document.getElementById('percent-field').style.display = state.method === 'percent' ? 'flex' : 'none';
+  document.getElementById('m-banca').value = S.bancaOrig || '';
+  document.getElementById('m-metodo').value = S.method;
+  document.getElementById('m-perc').value = S.percent;
+  togglePercField();
   document.getElementById('banca-modal').classList.add('show');
 }
-
-function closeBancaModal(e) {
-  if (e.target === document.getElementById('banca-modal')) {
-    document.getElementById('banca-modal').classList.remove('show');
-  }
+function closeBancaModal(e) { if(e.target.id === 'banca-modal') document.getElementById('banca-modal').classList.remove('show'); }
+function togglePercField() {
+  document.getElementById('perc-field').style.display = document.getElementById('m-metodo').value === 'percent' ? 'flex' : 'none';
 }
-
 function saveBanca() {
-  const val = parseFloat(document.getElementById('modal-banca-val').value);
-  if (!val || val <= 0) { alert('Insira um valor válido'); return; }
-  state.banca = val;
-  state.bancaOriginal = val;
-  state.method = document.getElementById('modal-metodo').value;
-  state.percent = parseFloat(document.getElementById('modal-percent').value) || 3;
-  saveState();
-  renderBanca();
+  const v = parseFloat(document.getElementById('m-banca').value);
+  if(!v || v <= 0) { alert('Insira um valor válido'); return; }
+  S.banca = v; S.bancaOrig = v;
+  S.method = document.getElementById('m-metodo').value;
+  S.percent = parseFloat(document.getElementById('m-perc').value) || 3;
+  saveS(); renderBanca();
   document.getElementById('banca-modal').classList.remove('show');
 }
-
 function renderBanca() {
-  const fmt = (v) => 'R$ ' + v.toFixed(2).replace('.', ',').replace(/\B(?=(\d{3})+(?!\d))/g, '.');
-  document.getElementById('banca-display').textContent = fmt(state.banca);
-  document.getElementById('banca-big').textContent = fmt(state.banca);
-  const methodNames = { kelly: 'Kelly Criterion', flat: 'Flat Betting', percent: `${state.percent}% da banca` };
-  document.getElementById('banca-method-label').textContent = state.banca > 0 ? methodNames[state.method] : 'Configure sua banca';
+  const fmt = v => 'R$ ' + v.toFixed(2).replace('.',',').replace(/\B(?=(\d{3})+(?!\d))/g,'.');
+  document.getElementById('banca-display').textContent = fmt(S.banca);
+  document.getElementById('banca-big').textContent = fmt(S.banca);
+  const mn = {kelly:'Kelly Criterion',flat:'Flat Betting',percent:`${S.percent}% da banca`};
+  document.getElementById('banca-mtd-lbl').textContent = S.banca > 0 ? mn[S.method] : 'Configure sua banca';
+}
+function calcStake(prob, odd) {
+  if(!S.banca || S.banca <= 0) return null;
+  if(S.method === 'flat') return S.banca * 0.05;
+  if(S.method === 'percent') return S.banca * (S.percent / 100);
+  const b = odd - 1, p = prob / 100, q = 1 - p;
+  const f = (b * p - q) / b;
+  return S.banca * Math.max(0, f * 0.5);
 }
 
-// ── METHOD SELECT ──
-function selectMethod(m) {
-  state.method = m;
-  saveState();
-  renderMethod();
+// ── METHOD ──
+function setMethod(m) {
+  S.method = m; saveS(); renderMethod();
 }
-
 function renderMethod() {
-  ['kelly','flat','percent'].forEach(m => {
-    document.getElementById('method-' + m)?.classList.toggle('active', state.method === m);
-  });
+  ['kelly','flat','percent'].forEach(m => document.getElementById('mc-' + m)?.classList.toggle('active', S.method === m));
 }
 
-// ── IMAGE UPLOAD ──
+// ── IMAGE ──
+let imgBase64 = null, imgType = null;
 function handleImg(e) {
-  const f = e.target.files[0];
-  if (!f) return;
+  const f = e.target.files[0]; if(!f) return;
   const reader = new FileReader();
-  reader.onload = (ev) => {
-    const img = document.getElementById('preview-img');
-    img.src = ev.target.result;
-    img.style.display = 'block';
-    document.getElementById('upload-zone').classList.add('has-image');
-    document.querySelector('#upload-zone .upload-icon').style.display = 'none';
-    document.querySelector('#upload-zone .upload-text').style.display = 'none';
+  reader.onload = ev => {
+    const src = ev.target.result;
+    imgBase64 = src.split(',')[1];
+    imgType = src.split(';')[0].split(':')[1];
+    const img = document.getElementById('prev-img');
+    img.src = src; img.style.display = 'block';
+    document.getElementById('upload-placeholder').style.display = 'none';
+    document.getElementById('upload-zone').classList.add('has-img');
+    // Auto-preenche se tiver print
+    autoFillFromImage();
   };
   reader.readAsDataURL(f);
 }
 
-// ── ODDS CHIPS ──
-function selectChip(c) {
-  document.getElementById('chip-a').classList.toggle('selected', c === 'a');
-  document.getElementById('chip-draw').classList.toggle('selected', c === 'draw');
-  document.getElementById('chip-b').classList.toggle('selected', c === 'b');
-}
-
-// ── CALC STAKE ──
-function calcStake(prob, odd) {
-  if (!state.banca || state.banca <= 0) return null;
-  if (state.method === 'flat') return state.banca * 0.05;
-  if (state.method === 'percent') return state.banca * (state.percent / 100);
-  // Kelly: f* = (bp - q) / b
-  const b = odd - 1;
-  const p = prob / 100;
-  const q = 1 - p;
-  const f = (b * p - q) / b;
-  const fHalf = Math.max(0, f * 0.5); // half-Kelly for safety
-  return state.banca * fHalf;
+async function autoFillFromImage() {
+  if(!imgBase64) return;
+  try {
+    const res = await fetch('https://api.anthropic.com/v1/messages', {
+      method:'POST',
+      headers:{'Content-Type':'application/json'},
+      body: JSON.stringify({
+        model:'claude-sonnet-4-20250514',
+        max_tokens:1000,
+        messages:[{
+          role:'user',
+          content:[
+            {type:'image',source:{type:'base64',media_type:imgType,data:imgBase64}},
+            {type:'text',text:'Analise este print de casa de apostas e extraia APENAS um JSON com: {"lutadorA":"nome","lutadorB":"nome","oddA":1.10,"oddB":6.50,"oddDraw":null,"modalidade":"MMA","evento":"nome do evento se visível"}. Apenas JSON, sem texto extra.'}
+          ]
+        }]
+      })
+    });
+    const d = await res.json();
+    const txt = d.content?.map(i=>i.text||'').join('') || '';
+    const clean = txt.replace(/```json|```/g,'').trim();
+    const parsed = JSON.parse(clean);
+    if(parsed.lutadorA) document.getElementById('f-a').value = parsed.lutadorA;
+    if(parsed.lutadorB) document.getElementById('f-b').value = parsed.lutadorB;
+    if(parsed.oddA) document.getElementById('odd-a').value = parsed.oddA;
+    if(parsed.oddB) document.getElementById('odd-b').value = parsed.oddB;
+    if(parsed.oddDraw) document.getElementById('odd-draw').value = parsed.oddDraw;
+    if(parsed.modalidade) document.getElementById('f-modal').value = parsed.modalidade;
+    if(parsed.evento) document.getElementById('f-evento').value = parsed.evento;
+    // Atualiza labels
+    if(parsed.lutadorA) { document.getElementById('odd-lbl-a').textContent = parsed.lutadorA.split(' ')[0]; }
+    if(parsed.lutadorB) { document.getElementById('odd-lbl-b').textContent = parsed.lutadorB.split(' ')[0]; }
+  } catch(err) { console.log('AutoFill error:', err); }
 }
 
 // ── ANALYZE ──
 async function analyze() {
-  const lutA = document.getElementById('f-lut-a').value.trim();
-  const lutB = document.getElementById('f-lut-b').value.trim();
-
-  if (!lutA || !lutB) {
-    alert('Preencha os nomes dos dois lutadores!');
-    return;
-  }
+  const lutA = document.getElementById('f-a').value.trim();
+  const lutB = document.getElementById('f-b').value.trim();
+  if(!lutA || !lutB) { alert('Preencha os nomes dos dois lutadores!'); return; }
 
   const modal = document.getElementById('f-modal').value;
   const evento = document.getElementById('f-evento').value.trim();
   const oddA = parseFloat(document.getElementById('odd-a').value) || null;
   const oddB = parseFloat(document.getElementById('odd-b').value) || null;
-  const contexto = document.getElementById('f-contexto').value.trim();
-  const imgEl = document.getElementById('preview-img');
-  const hasImg = imgEl.style.display !== 'none';
+  const ctx = document.getElementById('f-ctx').value.trim();
 
-  // Show loading
   const overlay = document.getElementById('loading-overlay');
   overlay.classList.add('show');
+  document.getElementById('analyze-btn').disabled = true;
 
-  const steps = ['step-search','step-stats','step-history','step-odds','step-ai'];
-  const msgs = [
-    'Buscando notícias e camp de treino...',
-    'Puxando estatísticas de UFCStats, Tapology, BoxRec...',
-    'Analisando histórico de lutas e oponentes...',
-    'Calculando edge e probabilidades reais...',
-    'Oracle formando análise final...',
-  ];
-
-  let stepIdx = 0;
-  steps.forEach(s => document.getElementById(s).className = 'loading-step');
+  // Animate steps
+  const steps = ['st0','st1','st2','st3','st4'];
+  const msgs = ['Lendo o print da casa de apostas...','Buscando notícias e dados recentes...','Consultando UFCStats, Tapology, BoxRec...','Analisando histórico e forma recente...','Oracle formando análise final...'];
+  steps.forEach(s => document.getElementById(s).className = 'ld-step');
+  let si = imgBase64 ? 0 : 1;
 
   const tick = setInterval(() => {
-    if (stepIdx > 0) {
-      document.getElementById(steps[stepIdx-1]).className = 'loading-step done';
-      document.getElementById(steps[stepIdx-1]).querySelector('.step-icon').textContent = '✅';
+    if(si > 0) {
+      const prev = document.getElementById(steps[si-1]);
+      if(prev) { prev.className = 'ld-step done'; prev.querySelector('.si').textContent = '✅'; }
     }
-    if (stepIdx < steps.length) {
-      document.getElementById(steps[stepIdx]).className = 'loading-step active';
-      document.getElementById('loading-msg').textContent = msgs[stepIdx];
-      stepIdx++;
+    if(si < steps.length) {
+      document.getElementById(steps[si]).className = 'ld-step active';
+      document.getElementById('ld-msg').textContent = msgs[si];
+      si++;
     }
-  }, 1200);
+  }, 1400);
 
   try {
-    const prompt = buildPrompt(lutA, lutB, modal, evento, oddA, oddB, contexto, state.banca, state.method);
+    const prompt = buildPrompt(lutA, lutB, modal, evento, oddA, oddB, ctx, S.banca, S.method);
 
-    let messages = [{ role: 'user', content: prompt }];
-
-    // If image uploaded, include it
-    if (hasImg && imgEl.src.startsWith('data:')) {
-      const base64 = imgEl.src.split(',')[1];
-      const mtype = imgEl.src.split(';')[0].split(':')[1];
-      messages = [{
-        role: 'user',
-        content: [
-          { type: 'image', source: { type: 'base64', media_type: mtype, data: base64 } },
-          { type: 'text', text: prompt }
-        ]
-      }];
+    // Monta mensagem com ou sem imagem
+    let msgContent;
+    if(imgBase64) {
+      msgContent = [
+        {type:'image',source:{type:'base64',media_type:imgType,data:imgBase64}},
+        {type:'text',text:prompt}
+      ];
+    } else {
+      msgContent = prompt;
     }
 
-    const res = await fetch('https://api.anthropic.com/v1/messages', {
-      method: 'POST',
-      headers: { 'Content-Type': 'application/json' },
-      body: JSON.stringify({
-        model: 'claude-sonnet-4-20250514',
-        max_tokens: 1000,
-        tools: [{ type: 'web_search_20250305', name: 'web_search' }],
-        messages,
-      })
+    const body = {
+      model:'claude-sonnet-4-20250514',
+      max_tokens:1000,
+      tools:[{type:'web_search_20250305',name:'web_search'}],
+      messages:[{role:'user',content:msgContent}]
+    };
+
+    const res = await fetch('https://api.anthropic.com/v1/messages',{
+      method:'POST',
+      headers:{'Content-Type':'application/json'},
+      body:JSON.stringify(body)
     });
 
     const data = await res.json();
-    const text = data.content.map(i => i.text || '').filter(Boolean).join('\n');
+    const text = (data.content||[]).map(i=>i.text||'').filter(Boolean).join('\n');
 
     clearInterval(tick);
-    steps.forEach(s => {
-      document.getElementById(s).className = 'loading-step done';
-      document.getElementById(s).querySelector('.step-icon').textContent = '✅';
-    });
-
-    await new Promise(r => setTimeout(r, 600));
+    steps.forEach(s => { const el=document.getElementById(s); if(el){el.className='ld-step done';el.querySelector('.si').textContent='✅';} });
+    await new Promise(r => setTimeout(r,500));
     overlay.classList.remove('show');
+    document.getElementById('analyze-btn').disabled = false;
 
     let parsed;
     try {
-      const clean = text.replace(/```json|```/g, '').trim();
-      parsed = JSON.parse(clean);
+      const clean = text.replace(/```json|```/g,'').trim();
+      const start = clean.indexOf('{'); const end = clean.lastIndexOf('}');
+      parsed = JSON.parse(clean.substring(start, end+1));
     } catch(e) {
-      parsed = fallbackParse(text, lutA, lutB, oddA, oddB);
+      parsed = fallback(lutA, lutB, oddA, oddB);
     }
 
-    renderResult(parsed, lutA, lutB, modal, evento, oddA, oddB);
-
-    // Save to chat context
-    state.lastAnalysis = { lutA, lutB, modal, evento, oddA, oddB, parsed };
-    state.chatHistory = [];
-    saveState();
-
-    // Init chat
+    renderResult(parsed, lutA, lutB, modal, evento);
+    S.lastAnalysis = {lutA,lutB,modal,evento,oddA,oddB,parsed};
+    S.chatCtx = [];
+    saveS();
     initChat(lutA, lutB, parsed);
 
   } catch(err) {
     clearInterval(tick);
     overlay.classList.remove('show');
+    document.getElementById('analyze-btn').disabled = false;
     console.error(err);
-    // Use fallback with basic analysis
-    const parsed = fallbackParse('', lutA, lutB, oddA, oddB);
-    renderResult(parsed, lutA, lutB, modal, evento, oddA, oddB);
+    const parsed = fallback(lutA, lutB, oddA, oddB);
+    renderResult(parsed, lutA, lutB, modal, evento);
   }
 }
 
-function buildPrompt(lutA, lutB, modal, evento, oddA, oddB, contexto, banca, method) {
-  return `Você é o FIGHT ORACLE, um agente especialista em análise de lutas para apostas esportivas. Analise a seguinte luta e retorne APENAS um JSON válido, sem nenhum texto extra, sem markdown, sem backticks.
+function buildPrompt(lutA, lutB, modal, evento, oddA, oddB, ctx, banca, method) {
+  return `Você é o FIGHT ORACLE, especialista em análise de lutas para apostas. Use web search para buscar informações ATUAIS sobre essa luta.
 
 LUTA: ${lutA} vs ${lutB}
 MODALIDADE: ${modal}
-EVENTO: ${evento || 'não informado'}
-ODD ${lutA}: ${oddA || 'não informada'}
-ODD ${lutB}: ${oddB || 'não informada'}
-BANCA: R$ ${banca || 0}
-MÉTODO GESTÃO: ${method}
-CONTEXTO EXTRA: ${contexto || 'nenhum'}
+EVENTO: ${evento||'não informado'}
+ODD ${lutA}: ${oddA||'não informada'}
+ODD ${lutB}: ${oddB||'não informada'}
+BANCA: R$ ${banca||0}
+CONTEXTO: ${ctx||'nenhum'}
 
-Busque na internet informações recentes sobre essa luta, histórico, estatísticas, lesões, camp de treino, declarações, e forme uma análise completa.
+INSTRUÇÕES:
+1. Busque na internet: histórico recente dos dois lutadores, estatísticas técnicas, lesões, camp de treino, declarações, confronto anterior se houver
+2. Analise: estilo de luta, matchup, pontos fortes e fracos de cada um
+3. Calcule probabilidades reais vs as odds oferecidas
+4. Identifique se há edge (valor) em alguma aposta
+5. Recomende a aposta mais segura E a com melhor valor
 
-Retorne SOMENTE este JSON:
+Retorne SOMENTE JSON válido (sem texto antes ou depois, sem markdown):
 {
-  "vencedor_favorito": "nome do lutador favorito",
-  "confianca": 72,
+  "vencedor_favorito": "${lutA}",
+  "confianca": 70,
   "verdict_emoji": "🎯",
-  "verdict_title": "Análise Oracle: Aposta com Valor",
-  "verdict_sub": "frase curta explicando o veredicto em português",
+  "verdict_title": "Título curto do veredicto",
+  "verdict_sub": "Frase curta explicando em português",
   "apostas": [
     {
       "tipo": "safe",
       "titulo": "Vitória ${lutA}",
-      "descricao": "descrição clara em português por que apostar nisso",
+      "descricao": "Por que apostar nisso em português",
       "prob_estimada": 65,
-      "odd_recomendada": ${oddA || 1.8},
-      "stake_percent": 3.5,
+      "odd_recomendada": ${oddA||1.8},
       "edge": 8.5
     },
     {
       "tipo": "moderate",
-      "titulo": "Finalização / KO",
-      "descricao": "descrição da aposta de método",
-      "prob_estimada": 42,
+      "titulo": "Finalização ou KO",
+      "descricao": "Por que essa aposta em português",
+      "prob_estimada": 40,
       "odd_recomendada": 2.2,
-      "stake_percent": 2.0,
-      "edge": 5.0
+      "edge": 4.0
     }
   ],
   "stats": [
-    { "label": "Striking Accuracy", "a_val": 55, "b_val": 48, "unidade": "%" },
-    { "label": "Takedown Acc.", "a_val": 38, "b_val": 22, "unidade": "%" },
-    { "label": "Finish Rate", "a_val": 78, "b_val": 65, "unidade": "%" },
-    { "label": "Atividade Recente", "a_val": 80, "b_val": 60, "unidade": "pts" }
+    {"label":"Striking Accuracy","a_val":55,"b_val":48,"unidade":"%"},
+    {"label":"Takedown Acc.","a_val":38,"b_val":22,"unidade":"%"},
+    {"label":"Finish Rate","a_val":78,"b_val":60,"unidade":"%"},
+    {"label":"Forma Recente","a_val":80,"b_val":65,"unidade":"pts"}
   ],
   "probs": [
-    { "label": "Vitória ${lutA}", "val": 65, "level": "high" },
-    { "label": "Vitória ${lutB}", "val": 30, "level": "low" },
-    { "label": "Finalização/KO", "val": 45, "level": "mid" },
-    { "label": "Decisão", "val": 38, "level": "mid" }
+    {"label":"Vitória ${lutA}","val":65,"level":"high"},
+    {"label":"Vitória ${lutB}","val":30,"level":"low"},
+    {"label":"KO ou Finalização","val":45,"level":"mid"},
+    {"label":"Decisão","val":40,"level":"mid"}
   ],
-  "analise_tecnica": "Análise técnica detalhada em português. Estilo de luta, pontos fortes, fragilidades, matchup style. Seja específico e crítico.",
-  "cenarios": "Como a luta pode terminar em diferentes cenários. KO? Finalização? Decisão? Qual mais provável e por quê?",
-  "alertas": "Alertas importantes: lesões, histórico recente ruim, fatores de risco para a aposta. Seja honesto sobre incertezas.",
-  "fontes": ["UFCStats", "Tapology", "Sherdog", "Google News", "BoxRec"]
+  "analise_tecnica": "Análise técnica DETALHADA e ESPECÍFICA em português. Estilo de luta de cada um, matchup, quem leva vantagem em pé, no chão, clinch. Seja específico com números e fatos reais.",
+  "cenarios": "DETALHADO: como cada cenário pode se desenvolver. Cenário 1: se a luta for em pé. Cenário 2: se for para o chão. Qual é mais provável e por quê.",
+  "alertas": "Alertas ESPECÍFICOS: lesões recentes, queda de forma, mudanças de camp, peso problemático, qualquer fator de risco real para essa aposta.",
+  "fontes": ["UFCStats","Tapology","Sherdog","Google News","BoxRec"]
 }`;
 }
 
-function fallbackParse(text, lutA, lutB, oddA, oddB) {
+function fallback(lutA, lutB, oddA, oddB) {
   return {
     vencedor_favorito: lutA,
     confianca: 60,
-    verdict_emoji: '🤔',
-    verdict_title: 'Oracle está analisando...',
-    verdict_sub: 'Análise baseada em dados disponíveis. Configure sua banca para stakes.',
+    verdict_emoji: '⚡',
+    verdict_title: 'Análise Parcial — Dados Limitados',
+    verdict_sub: 'Configure banca e odds para análise completa de stakes.',
     apostas: [
-      {
-        tipo: 'safe',
-        titulo: `Vitória ${lutA}`,
-        descricao: 'Aposta principal com menor risco. Verifique o histórico recente e as odds.',
-        prob_estimada: 60,
-        odd_recomendada: oddA || 1.7,
-        stake_percent: 3,
-        edge: 4
-      },
-      {
-        tipo: 'moderate',
-        titulo: 'Vitória por finalização ou KO',
-        descricao: 'Aposta em método de vitória. Mais risco, retorno melhor.',
-        prob_estimada: 35,
-        odd_recomendada: 2.5,
-        stake_percent: 1.5,
-        edge: 2.5
-      }
+      {tipo:'safe',titulo:`Vitória ${lutA}`,descricao:'Favorito das odds. Analise o histórico recente antes de apostar.',prob_estimada:60,odd_recomendada:oddA||1.7,edge:4},
+      {tipo:'moderate',titulo:'Vitória por Finalização/KO',descricao:'Aposta em método. Maior retorno, maior risco.',prob_estimada:35,odd_recomendada:2.5,edge:2.5}
     ],
-    stats: [
-      { label: 'Striking', a_val: 55, b_val: 48, unidade: '%' },
-      { label: 'Takedown', a_val: 42, b_val: 35, unidade: '%' },
-      { label: 'Finish Rate', a_val: 70, b_val: 60, unidade: '%' },
-      { label: 'Forma Recente', a_val: 75, b_val: 65, unidade: 'pts' }
+    stats:[
+      {label:'Striking',a_val:55,b_val:48,unidade:'%'},
+      {label:'Takedown',a_val:42,b_val:35,unidade:'%'},
+      {label:'Finish Rate',a_val:70,b_val:60,unidade:'%'},
+      {label:'Forma Recente',a_val:75,b_val:65,unidade:'pts'}
     ],
-    probs: [
-      { label: `Vitória ${lutA}`, val: 60, level: 'high' },
-      { label: `Vitória ${lutB}`, val: 35, level: 'low' },
-      { label: 'KO/Finalização', val: 42, level: 'mid' },
-      { label: 'Decisão', val: 45, level: 'mid' }
+    probs:[
+      {label:`Vitória ${lutA}`,val:60,level:'high'},
+      {label:`Vitória ${lutB}`,val:35,level:'low'},
+      {label:'KO/Finalização',val:42,level:'mid'},
+      {label:'Decisão',val:45,level:'mid'}
     ],
-    analise_tecnica: 'Análise em processamento. Insira a banca e as odds para recomendações de stake precisas. Use o modo Crítico para discutir a luta.',
-    cenarios: 'Preencha os campos de odds e banca para análise completa dos cenários.',
-    alertas: 'Verifique notícias recentes sobre lesões e camp de treino antes de apostar.',
-    fontes: ['UFCStats', 'Tapology', 'BoxRec', 'Sherdog', 'Google News']
+    analise_tecnica:'Análise em modo offline. Para análise completa com busca na internet, verifique sua conexão e tente novamente. Insira as odds e a banca para recomendações de stake.',
+    cenarios:'Preencha todos os campos para análise completa dos cenários possíveis para essa luta.',
+    alertas:'Verifique notícias recentes sobre lesões, camp de treino e forma dos atletas antes de apostar.',
+    fontes:['UFCStats','Tapology','BoxRec','Sherdog','Google News']
   };
 }
 
-function renderResult(d, lutA, lutB, modal, evento, oddA, oddB) {
-  document.getElementById('r-fight-vs').textContent = `${lutA.toUpperCase()} × ${lutB.toUpperCase()}`;
-  document.getElementById('r-fight-detail').textContent = [modal, evento].filter(Boolean).join(' • ');
-
-  document.getElementById('r-verdict-emoji').textContent = d.verdict_emoji || '🎯';
-  document.getElementById('r-verdict-title').textContent = d.verdict_title || '—';
-  document.getElementById('r-verdict-sub').textContent = d.verdict_sub || '—';
+function renderResult(d, lutA, lutB, modal, evento) {
+  document.getElementById('r-vs').textContent = `${lutA.toUpperCase()} × ${lutB.toUpperCase()}`;
+  document.getElementById('r-dt').textContent = [modal, evento].filter(Boolean).join(' • ');
+  document.getElementById('r-em').textContent = d.verdict_emoji || '🎯';
+  document.getElementById('r-vtitle').textContent = d.verdict_title || '—';
+  document.getElementById('r-vsub').textContent = d.verdict_sub || '—';
 
   // APOSTAS
-  const apostasEl = document.getElementById('r-apostas');
-  apostasEl.innerHTML = '';
-  (d.apostas || []).forEach(a => {
+  const apEl = document.getElementById('r-apostas');
+  apEl.innerHTML = '';
+  (d.apostas||[]).forEach(a => {
     const stake = calcStake(a.prob_estimada, a.odd_recomendada);
-    const stakeStr = stake ? `R$ ${stake.toFixed(2).replace('.', ',')}` : (state.banca > 0 ? 'R$ 0,00' : 'Configure banca');
-    const retorno = stake ? `R$ ${(stake * (a.odd_recomendada - 1)).toFixed(2).replace('.', ',')}` : '—';
-
-    apostasEl.innerHTML += `
-      <div class="aposta-card ${a.tipo}">
-        <div class="aposta-tag ${a.tipo}">${a.tipo === 'safe' ? '🛡️ SEGURA' : a.tipo === 'moderate' ? '⚡ MODERADA' : '🔥 OUSADA'}</div>
-        <div class="aposta-title">${a.titulo}</div>
-        <div class="aposta-desc">${a.descricao}</div>
-        <div class="aposta-stats">
-          <span class="aposta-stat">Prob: <strong>${a.prob_estimada}%</strong></span>
-          <span class="aposta-stat">Odd: <strong>${a.odd_recomendada}</strong></span>
-          <span class="aposta-stat">Edge: <strong>+${a.edge}%</strong></span>
-        </div>
-        ${stake !== null ? `
-        <div class="stake-row">
-          <div>
-            <div class="stake-label">Stake Recomendado</div>
-            <div class="stake-value">${stakeStr}</div>
-          </div>
-          <div style="text-align:right">
-            <div class="stake-label">Retorno Potencial</div>
-            <div class="stake-value" style="color:var(--safe)">${retorno}</div>
-          </div>
-        </div>` : ''}
-      </div>`;
+    const stakeStr = stake !== null ? `R$ ${stake.toFixed(2).replace('.',',')}` : 'Configure banca';
+    const retStr = stake !== null ? `R$ ${(stake*(a.odd_recomendada-1)).toFixed(2).replace('.',',')}` : '—';
+    const tagLabel = a.tipo==='safe'?'🛡️ SEGURA':a.tipo==='moderate'?'⚡ MODERADA':'🔥 OUSADA';
+    apEl.innerHTML += `
+    <div class="ap-card ${a.tipo}">
+      <div class="ap-tag ${a.tipo}">${tagLabel}</div>
+      <div class="ap-title">${a.titulo}</div>
+      <div class="ap-desc">${a.descricao}</div>
+      <div class="ap-meta">
+        <span class="ap-stat">Prob: <strong>${a.prob_estimada}%</strong></span>
+        <span class="ap-stat">Odd: <strong>${a.odd_recomendada}</strong></span>
+        <span class="ap-stat">Edge: <strong>+${a.edge}%</strong></span>
+      </div>
+      ${stake !== null || S.banca > 0 ? `<div class="stake-box">
+        <div><div class="stake-lbl">Stake</div><div class="stake-val">${stakeStr}</div></div>
+        <div style="text-align:right"><div class="stake-lbl">Retorno Potencial</div><div class="stake-ret">${retStr}</div></div>
+      </div>` : ''}
+    </div>`;
   });
 
   // PROBS
-  const probsEl = document.getElementById('r-probs');
-  probsEl.innerHTML = '';
-  (d.probs || []).forEach(p => {
-    probsEl.innerHTML += `
-      <div class="prob-gauge">
-        <div class="prob-gauge-val ${p.level}">${p.val}%</div>
-        <div class="prob-gauge-label">${p.label}</div>
-      </div>`;
+  const prEl = document.getElementById('r-probs');
+  prEl.innerHTML = '';
+  (d.probs||[]).forEach(p => {
+    prEl.innerHTML += `<div class="prob-box"><div class="prob-val ${p.level}">${p.val}%</div><div class="prob-lbl">${p.label}</div></div>`;
   });
 
   // STATS
-  const statsEl = document.getElementById('r-stats');
-  statsEl.innerHTML = '';
-  (d.stats || []).forEach(s => {
-    statsEl.innerHTML += `
-      <div class="stat-bar-row">
-        <div class="stat-bar-label">
-          <span>${s.label}</span>
-          <span>${s.a_val}${s.unidade} × ${s.b_val}${s.unidade}</span>
-        </div>
-        <div class="stat-bar-track">
-          <div class="stat-bar-fill a" style="width:${s.a_val}%"></div>
-        </div>
-      </div>`;
+  const stEl = document.getElementById('r-stats');
+  stEl.innerHTML = '';
+  (d.stats||[]).forEach(s => {
+    stEl.innerHTML += `
+    <div class="stat-row">
+      <div class="stat-labels"><span>${s.label}</span><span>${s.a_val}${s.unidade} × ${s.b_val}${s.unidade}</span></div>
+      <div class="stat-track"><div class="stat-fill" style="width:${s.a_val}%"></div></div>
+    </div>`;
   });
 
   document.getElementById('r-tecnica').textContent = d.analise_tecnica || '—';
   document.getElementById('r-cenarios').textContent = d.cenarios || '—';
   document.getElementById('r-alertas').textContent = d.alertas || '—';
 
-  // FONTES
-  const sourcesEl = document.getElementById('r-sources');
-  sourcesEl.innerHTML = '';
-  (d.fontes || []).forEach(f => {
-    sourcesEl.innerHTML += `<span class="source-chip active">${f}</span>`;
-  });
+  const srcEl = document.getElementById('r-sources');
+  srcEl.innerHTML = '';
+  (d.fontes||[]).forEach(f => { srcEl.innerHTML += `<span class="src on">${f}</span>`; });
 
-  document.getElementById('result-section').classList.add('show');
+  document.getElementById('result').classList.add('show');
   document.getElementById('main').scrollTop = 0;
 }
 
 // ── CHAT CRÍTICO ──
 function initChat(lutA, lutB, analysis) {
-  const el = document.getElementById('chat-messages');
-  const favor = analysis.vencedor_favorito || lutA;
+  const el = document.getElementById('chat-msgs');
   el.innerHTML = `
-    <div class="msg">
-      <div class="msg-avatar">🥊</div>
-      <div class="msg-bubble">
-        Analisei <strong>${lutA} vs ${lutB}</strong>. Meu favorito é <strong>${favor}</strong> com ${analysis.confianca || '?'}% de confiança.<br><br>
-        Me fala o que você acha. Você concorda? Tem alguma informação que eu não considerei? Vai de cabeça ou tem dúvida? Serei crítico se achar que você está errado.
-      </div>
-    </div>`;
-  state.chatHistory = [
-    { role: 'user', content: `Você é o Fight Oracle Crítico. Contexto da análise: ${lutA} vs ${lutB}. Favorito: ${favor}. Confiança: ${analysis.confianca}%. Análise: ${analysis.analise_tecnica || ''}. Seja direto, crítico e honesto. Se o usuário tiver errado, diga. Se tiver certo, confirme. Responda SEMPRE em português, de forma concisa (máx 3 parágrafos).` },
-    { role: 'assistant', content: `Analisei ${lutA} vs ${lutB}. Favorito ${favor}. Confiança ${analysis.confianca}%. Me diga sua opinião.` }
+    <div class="msg"><div class="av">🥊</div>
+    <div class="bubble">Analisei <strong>${lutA} vs ${lutB}</strong>. Meu favorito é <strong>${analysis.vencedor_favorito||lutA}</strong> com ${analysis.confianca||'?'}% de confiança.<br><br>Me fala sua opinião. Concorda? Tem algum dado que eu não considerei? Serei crítico se achar que você tá errado — sem papas na língua.</div></div>`;
+  S.chatCtx = [
+    {role:'user',content:`Contexto da análise Fight Oracle: ${lutA} vs ${lutB}. Favorito: ${analysis.vencedor_favorito||lutA}. Confiança: ${analysis.confianca||'?'}%. Análise técnica: ${analysis.analise_tecnica||''}. Alertas: ${analysis.alertas||''}. Seja crítico, direto e honesto. Se o usuário estiver errado, diga claramente. Se estiver certo, confirme. Português, máximo 3 parágrafos curtos.`},
+    {role:'assistant',content:`Analisei ${lutA} vs ${lutB}. Meu favorito é ${analysis.vencedor_favorito||lutA}. Me fala sua opinião.`}
   ];
 }
 
-function chatKeydown(e) {
-  if (e.key === 'Enter') sendChat();
-}
+async function sendMsg() {
+  const inp = document.getElementById('chat-inp');
+  const txt = inp.value.trim();
+  if(!txt) return;
+  inp.value = '';
 
-async function sendChat() {
-  const input = document.getElementById('chat-input');
-  const text = input.value.trim();
-  if (!text) return;
-  input.value = '';
+  const el = document.getElementById('chat-msgs');
+  el.innerHTML += `<div class="msg user"><div class="av">👤</div><div class="bubble">${txt}</div></div>`;
 
-  const el = document.getElementById('chat-messages');
-
-  // User msg
-  el.innerHTML += `
-    <div class="msg user">
-      <div class="msg-avatar">👤</div>
-      <div class="msg-bubble">${text}</div>
-    </div>`;
-
-  // Typing
-  const typingId = 'typing-' + Date.now();
-  el.innerHTML += `
-    <div class="msg" id="${typingId}">
-      <div class="msg-avatar">🥊</div>
-      <div class="typing-indicator">
-        <div class="typing-dot"></div><div class="typing-dot"></div><div class="typing-dot"></div>
-      </div>
-    </div>`;
+  const tid = 'ty'+Date.now();
+  el.innerHTML += `<div class="msg" id="${tid}"><div class="av">🥊</div><div class="typing"><div class="tdot"></div><div class="tdot"></div><div class="tdot"></div></div></div>`;
   el.scrollTop = el.scrollHeight;
 
-  state.chatHistory.push({ role: 'user', content: text });
+  S.chatCtx.push({role:'user',content:txt});
 
   try {
-    const res = await fetch('https://api.anthropic.com/v1/messages', {
-      method: 'POST',
-      headers: { 'Content-Type': 'application/json' },
-      body: JSON.stringify({
-        model: 'claude-sonnet-4-20250514',
-        max_tokens: 1000,
-        system: 'Você é o Fight Oracle Crítico. Seja direto, crítico e honesto sobre apostas em lutas. Se o usuário tiver errado, diga claramente. Se tiver certo, confirme. Nunca force uma opinião, mas seja assertivo. Responda em português, conciso, máx 3 parágrafos.',
-        messages: state.chatHistory.filter((m,i) => i > 0)
+    const msgs = S.chatCtx.filter((_,i)=>i>0);
+    const res = await fetch('https://api.anthropic.com/v1/messages',{
+      method:'POST',
+      headers:{'Content-Type':'application/json'},
+      body:JSON.stringify({
+        model:'claude-sonnet-4-20250514',
+        max_tokens:1000,
+        system:'Você é o Fight Oracle Crítico. Especialista em MMA e boxe. Seja DIRETO e CRÍTICO sobre apostas em lutas. Se o usuário estiver errado, diga claramente e explique por quê. Se estiver certo, confirme com convicção. Nunca seja condescendente mas nunca minta por educação. Responda em português brasileiro, conciso, máximo 3 parágrafos.',
+        messages: msgs
       })
     });
     const data = await res.json();
-    const reply = data.content?.map(i => i.text || '').join(' ').trim() || 'Hmm, não consegui processar. Tenta de novo.';
-
-    state.chatHistory.push({ role: 'assistant', content: reply });
-    saveState();
-
-    document.getElementById(typingId)?.remove();
-    el.innerHTML += `
-      <div class="msg" style="animation:fadeUp .3s ease">
-        <div class="msg-avatar">🥊</div>
-        <div class="msg-bubble">${reply}</div>
-      </div>`;
+    const reply = (data.content||[]).map(i=>i.text||'').join(' ').trim() || 'Não consegui processar. Tenta de novo.';
+    S.chatCtx.push({role:'assistant',content:reply});
+    saveS();
+    document.getElementById(tid)?.remove();
+    el.innerHTML += `<div class="msg" style="animation:fadeUp .3s ease"><div class="av">🥊</div><div class="bubble">${reply}</div></div>`;
     el.scrollTop = el.scrollHeight;
   } catch(err) {
-    document.getElementById(typingId)?.remove();
-    el.innerHTML += `
-      <div class="msg">
-        <div class="msg-avatar">🥊</div>
-        <div class="msg-bubble" style="border-color:var(--danger)">Erro de conexão. Tenta novamente.</div>
-      </div>`;
+    document.getElementById(tid)?.remove();
+    el.innerHTML += `<div class="msg"><div class="av">🥊</div><div class="bubble err">Erro de conexão. Verifique o Wi-Fi e tente novamente.</div></div>`;
+    el.scrollTop = el.scrollHeight;
   }
+}
+
+// ── HISTORY ──
+function renderHist() {
+  const el = document.getElementById('hist-list');
+  if(!S.history||S.history.length===0){
+    el.innerHTML='<div class="empty"><div class="empty-ic">📭</div><div class="empty-t">Sem histórico</div><div class="empty-s">Faça sua primeira análise e registre a aposta</div></div>';
+    return;
+  }
+  let wins=0,losses=0,invested=0,returned=0;
+  el.innerHTML = S.history.map(h=>{
+    const cls=h.result==='win'?'win':h.result==='loss'?'loss':'pending';
+    const em=cls==='win'?'✅':cls==='loss'?'❌':'⏳';
+    const amtCls=cls==='win'?'pos':cls==='loss'?'neg':'';
+    const amt=cls==='win'?`+R$ ${(h.retorno||0).toFixed(2)}`:cls==='loss'?`-R$ ${(h.stake||0).toFixed(2)}`:`R$ ${(h.stake||0).toFixed(2)}`;
+    if(cls==='win'){wins++;returned+=(h.retorno||0);}
+    if(cls==='loss'){losses++;invested+=(h.stake||0);}
+    return `<div class="hist-item"><div class="hist-badge ${cls}">${em}</div><div class="hist-main"><div class="hist-fight">${h.fight}</div><div class="hist-meta">${h.tipo} • ${h.date}</div></div><div class="hist-res"><div class="hist-amt ${amtCls}">${amt}</div><div class="hist-odd">Odd ${h.odd}</div></div></div>`;
+  }).join('');
+  document.getElementById('st-wins').textContent = wins;
+  document.getElementById('st-losses').textContent = losses;
+  const roi = invested>0?(((returned-invested)/invested)*100).toFixed(1):0;
+  const roiEl = document.getElementById('st-roi');
+  roiEl.textContent = roi+'%';
+  roiEl.style.color = roi>=0?'var(--green)':'var(--red)';
 }
 
 // ── UTILS ──
-function toggleSection(header) {
-  header.closest('.analysis-section').classList.toggle('open');
+function toggleSec(hdr) { hdr.closest('.sec').classList.toggle('open'); }
+function resetAll() {
+  if(!confirm('Limpar análise atual?')) return;
+  ['f-a','f-b','f-evento','odd-a','odd-b','odd-draw','f-ctx'].forEach(id=>{const el=document.getElementById(id);if(el)el.value='';});
+  document.getElementById('prev-img').style.display='none';
+  document.getElementById('upload-placeholder').style.display='block';
+  document.getElementById('upload-zone').classList.remove('has-img');
+  document.getElementById('result').classList.remove('show');
+  document.getElementById('img-input').value='';
+  imgBase64=null; imgType=null;
+  document.getElementById('main').scrollTop=0;
 }
 
-function clearAll() {
-  if (!confirm('Limpar análise atual?')) return;
-  document.getElementById('f-lut-a').value = '';
-  document.getElementById('f-lut-b').value = '';
-  document.getElementById('f-evento').value = '';
-  document.getElementById('odd-a').value = '';
-  document.getElementById('odd-b').value = '';
-  document.getElementById('odd-draw').value = '';
-  document.getElementById('f-contexto').value = '';
-  document.getElementById('preview-img').style.display = 'none';
-  document.getElementById('upload-zone').classList.remove('has-image');
-  document.getElementById('result-section').classList.remove('show');
-  document.getElementById('main').scrollTop = 0;
-}
-
-function renderHistory() {
-  const el = document.getElementById('history-list');
-  if (!state.history || state.history.length === 0) {
-    el.innerHTML = '<div class="empty-state"><div class="empty-icon">📭</div><div class="empty-title">Sem histórico</div><div class="empty-text">Faça sua primeira análise e registre a aposta</div></div>';
-    return;
-  }
-
-  let wins = 0, losses = 0, totalInvested = 0, totalReturn = 0;
-  el.innerHTML = state.history.map(h => {
-    const cls = h.result === 'win' ? 'win' : h.result === 'loss' ? 'loss' : 'pending';
-    const emoji = cls === 'win' ? '✅' : cls === 'loss' ? '❌' : '⏳';
-    const amtCls = cls === 'win' ? 'pos' : cls === 'loss' ? 'neg' : '';
-    const amt = cls === 'win' ? `+R$ ${h.retorno?.toFixed(2) || '0'}` : cls === 'loss' ? `-R$ ${h.stake?.toFixed(2) || '0'}` : `R$ ${h.stake?.toFixed(2) || '0'}`;
-    if (cls === 'win') { wins++; totalReturn += (h.retorno || 0); }
-    if (cls === 'loss') { losses++; totalInvested += (h.stake || 0); }
-    return `<div class="history-item">
-      <div class="history-badge ${cls}">${emoji}</div>
-      <div class="history-main">
-        <div class="history-fight">${h.fight}</div>
-        <div class="history-meta">${h.tipo} • ${h.date}</div>
-      </div>
-      <div class="history-result">
-        <div class="history-amount ${amtCls}">${amt}</div>
-        <div class="history-odd">Odd ${h.odd}</div>
-      </div>
-    </div>`;
-  }).join('');
-
-  document.getElementById('stat-wins').textContent = wins;
-  document.getElementById('stat-losses').textContent = losses;
-  const roi = totalInvested > 0 ? (((totalReturn - totalInvested) / totalInvested) * 100).toFixed(1) : 0;
-  const roiEl = document.getElementById('stat-roi');
-  roiEl.textContent = roi + '%';
-  roiEl.style.color = roi >= 0 ? 'var(--safe)' : 'var(--danger)';
-}
-
-// Init
-loadState();
+loadS();
 </script>
 </body>
 </html>
